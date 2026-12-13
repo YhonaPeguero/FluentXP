@@ -1,0 +1,23 @@
+# Dependencias y cachés
+node_modules/
+.cache/
+*.tsbuildinfo
+
+# Configuración local
+.env
+.env.*
+!.env.example
+
+# Pruebas y registros (tests.log es parte del archivo de la temporada)
+coverage/
+playwright-report/
+test-results/
+*.log
+!/tests.log
+
+# Editor y sistema operativo
+.idea/
+.vscode/
+*.swp
+Thumbs.db
+.DS_Store
