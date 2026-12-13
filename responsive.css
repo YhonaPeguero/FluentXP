@@ -1,8 +1,14 @@
 @media(max-width:980px){
   :root{--pad:4vw}
-  .cards{gap:7px}
-  .card{padding:8px}
-  .identity{right:0}
+  .cards{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}
+  .card{grid-column:span 2;padding:10px;min-height:88px}
+  .card:nth-child(n+4){grid-column:span 3}
+  .card strong{font-size:19px}
+  .identity{display:none}
+  .chapters{padding-bottom:20px}
+  .lobby{padding:26px 0 8px}
+  .launch .primary{min-width:220px;min-height:54px;font-size:22px;gap:12px}
+  .duration{letter-spacing:0}
   h1{font-size:8.8vw}
   .deck{width:49vw}
 }
@@ -20,32 +26,46 @@
   .locale .icon{width:16px}
   .tool{width:40px}
   #world{height:100vh;height:100svh}
-  #art{height:60vh;height:60svh;object-position:74% top}
-  #world:after{background:linear-gradient(#05111c69,transparent 19%,#06111c30 29%,#06111ce6 50%,#06111c 60%)}
-  .lobby{width:100%;margin:0;padding:clamp(132px,28vh,360px) 0 3px;padding-top:clamp(132px,28svh,360px)}
+  body[data-mode=home] #world{position:absolute;height:var(--portrait)}
+  body[data-mode=home] #world>*,
+  body[data-mode=home] #world:after{position:absolute}
+  body[data-mode=home]{--portrait:clamp(280px,53svh,520px)}
+  #art{object-position:83% 32%}
+  #world:after{background:linear-gradient(#05111caa,transparent 30%,#06111c33 48%,#06111cef 85%,#06111c)}
+  .lobby{width:100%;margin:0;padding:calc(var(--portrait, 53vh) * .64 - 62px) 0 3px}
   .kicker{font-size:11px;gap:9px;text-shadow:0 1px 5px #000}
-  h1{font-size:14.5vw;margin:12px 0 14px}
+  h1{font-size:min(14.5vw,78px);margin:12px 0 14px}
   .deck{font-size:16px;width:100%;margin-bottom:10px}
   .launch{margin-top:16px;gap:12px}
   .launch .primary{font-size:22px;min-height:54px;min-width:0;flex:1;padding:10px 15px;gap:8px}
   .duration{font-size:11px;letter-spacing:0;gap:3px}
   .extras{gap:8px;justify-content:space-between}
   .extras button{font-size:13px}
-  .chapters{padding:0 0 20px}
+  .chapters{padding:0 0 20px;margin-top:auto}
   .rail{gap:10px;margin:0 0 6px}
   .rail>span{font-size:0;letter-spacing:0}
   .rail>span:after{content:attr(data-short);font:700 12px var(--mono)}
   .rail b{padding:0}
   .rail button{font-size:13px;gap:4px}
-  .cards{display:flex;overflow-x:auto;margin:0 -5vw;padding:4px 5vw 9px;scroll-snap-type:x proximity;scroll-padding:5vw;scrollbar-width:thin}
-  .card{flex:0 0 43vw;scroll-snap-align:start;min-height:82px;padding:10px}
-  .card strong{font-size:19px}
-  .identity{display:none}
+  .cards{gap:8px}
+  .card{min-height:78px;padding:9px}
   .inside{padding:10px 17px 22px}
   .modalhead{padding:12px 17px}
   .setting{font-size:14px}
 }
+@media(max-width:600px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards .card{grid-column:auto}
+  .cards .card:last-child{grid-column:1/-1}
+  .card:last-child strong{max-width:none}
+  .card strong{font-size:clamp(16px,4.7vw,19px)}
+  .cardText{max-width:74%}
+  .card:before{background:linear-gradient(90deg,#04101df5,#04101db3 48%,transparent)}
+  .card small{font-size:10px;letter-spacing:0}
+}
 @media(max-width:370px){
+  .launch .primary{font-size:19px;padding:9px}
+  .rail button{padding:5px 2px;font-size:12px}
   .locale .icon,.rank .icon{display:none}
   .extras .link{font-size:12px}
   .rail{gap:4px}
@@ -56,7 +76,6 @@
   nav>*+*,.kicker>*+*,.rank b,.rank span,.row>*+*,.controls>*+*,.segments>*+*,.bank>*+*,.sentence>*+*,.track,.success span{margin-left:7px}
   .launch .duration{margin-left:18px}
   .icon:first-child:not(:only-child),.link .icon,.locale .icon,.duration .icon,.kicker i,.kicker u,.identity .icon{margin-right:6px}
-  .card+.card{margin-left:7px}
   @media(max-width:370px){.launch .duration{margin-left:7px}.controls>*+*{margin-left:3px}}
 }
 @media(max-width:720px){
@@ -84,4 +103,17 @@
 @supports not (aspect-ratio:1){
   .primary .icon{margin-left:22px}
   .soft .icon,.link .icon{margin-right:5px}
+}
+@media(min-width:601px) and (max-width:980px) and (orientation:portrait){
+  .card{min-height:clamp(90px,10vh,124px);padding:12px}
+  .card strong{font-size:21px}
+  .chapters{padding-bottom:3vh}
+  .lobby{margin-bottom:auto}
+}
+@media(min-width:721px) and (max-width:980px) and (orientation:portrait){
+  body[data-mode=home] #art{height:75%;object-position:78% 33%}
+  body[data-mode=home] #world:after{
+    background:linear-gradient(90deg,#05111ff5,#05111fc9 35%,transparent 73%),
+      linear-gradient(#03101cb3,transparent 20%,transparent 40%,#06111c 75%)
+  }
 }

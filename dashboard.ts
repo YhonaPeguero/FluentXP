@@ -32,9 +32,6 @@ function home(item?:PickJob){
     <section class="chapters"><div class="rail"><span data-short="${done} / 5">${tr('Temporada 01','Season 01')} <b>/</b> ${done} ${tr('de','of')} 5</span>
       ${btn('quick',icon('bolt')+tr('Reto de 1 min','1 min challenge'),'link')}${btn('book',icon('book')+tr('Frases','Phrases'),'link')}</div>
       <div class="cards">${cards}</div></section>`,screen,a)
-  const rail=document.querySelector<HTMLElement>('.cards')
-  const selected=document.querySelector<HTMLElement>('.card.selected')
-  if(rail&&selected&&rail.scrollWidth>rail.clientWidth)rail.scrollLeft=Math.max(0,selected.offsetLeft-rail.clientWidth*.4)
   if(!localOK)toast(tr('Guardado no disponible · solo esta sesión','Storage unavailable · this session only'))
 }
 function explain(){
