@@ -1,0 +1,55 @@
+(node:23) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Preferencia · Inicio (2.564288ms)
+✔ Preferencia · Siguiente capítulo (0.494522ms)
+✔ Preferencia · Continuar entrevista (0.536415ms)
+✔ Preferencia · Solo neerlandés (0.483997ms)
+✔ Preferencia · Solo inglés con repaso NL (0.541222ms)
+✔ Preferencia · Preferencia corta (0.86435ms)
+✔ Preferencia · Objetivo profesional (0.536144ms)
+✔ Preferencia · Objetivo de viajes (0.673047ms)
+✔ Preferencia · Interés en juegos (0.64778ms)
+✔ Preferencia · Posponer inicio (0.499991ms)
+✔ Preferencia · Variedad después de cuatro EN (2.17366ms)
+✔ Preferencia · Turno vencido (0.20292ms)
+✔ Preferencia · Cambiar de situación (0.165476ms)
+✔ Preferencia · Priorizar dificultad reciente (0.291672ms)
+✔ Los 32 retos tienen diálogo, traducciones, guía y una misión válida (0.320565ms)
+✔ La interfaz y la preferencia de idioma meta son independientes (10.614914ms)
+✔ La práctica masiva no aumenta estabilidad, retención ni dificultad del reto (0.815278ms)
+✔ Ver el modelo un segundo antes del control no prueba recuerdo independiente (0.140428ms)
+✔ Tras 32 días sin jugar se registra una única medición con su fecha real (0.167549ms)
+✔ Solo un reto espaciado acredita transferencia y el primer resultado permanece (0.105716ms)
+✔ El apoyo baja el nivel y la recuperación entre días puede subirlo (0.097614ms)
+✔ El calendario mantiene límites bajo aciertos, fallos y cambios de reloj (2.70732ms)
+✔ Finalizar retos limita el historial y conserva el conteo por jornada (4.358176ms)
+Campaña verificada · 5 misiones, 30 turnos, 16 expresiones
+(node:24) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ campaign.test.js (282.516579ms)
+338 comprobaciones superadas
+✔ matcher.test.js (227.045056ms)
+(node:26) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ CSP restrictiva antes de los recursos y hashes del contenido publicado (10.190665ms)
+✔ Ilustraciones y tipografía idénticas a sus originales, con sus licencias (5.392378ms)
+✔ El HTML corresponde a las fuentes y no requiere servicios ni bibliotecas externas (11.164137ms)
+✔ Carga truncada, excesiva o de tipo incorrecto no impide iniciar el juego (23.361846ms)
+✔ Solo se restauran campos conocidos e identificadores permitidos y acotados (7.086457ms)
+✔ Una tarjeta incompleta no genera plazos no finitos ni retención ficticia (3.710917ms)
+✔ Una respuesta escrita no pasa a la vista como HTML ni al almacenamiento (35.834612ms)
+✔ Activar apoyos desde ajustes marca la escucha en curso como asistida (8.240817ms)
+✔ Cambiar de actividad tras acertar conserva el paso y no duplica XP (11.411864ms)
+✔ Copiar una frase del cuaderno no concede dominio autónomo (5.487508ms)
+Audio OK · selección local, idiomas, retraso, errores, cancelación, visibilidad y mezcla simulados
+(node:40) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sound.test.js (245.040331ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 338.470704

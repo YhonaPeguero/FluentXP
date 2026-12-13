@@ -1,0 +1,278 @@
+type RunState=ReturnType<typeof emptyRun>
+let run:RunState, step:Step, mission:Mission
+let words:number[]=[], shuffled:number[]=[], advanced=false,guide=false,translated=false,subtitles=false,phonetics=false
+let picked=-1,feedback:Bi|null=null, result:Bi|null=null, allowOverride=false
+let beforeRank=0, beforeBadges:Bi[]=[], beforeXP=0, finalScore=0, finalAward:Bi[]=[]
+let pausedVoice=false
+let speech:SpeechState='ended', showingModel=false, mutedVoice=false
+const goals=()=>step.goals||[]
+const remaining=()=>goals().filter(k=>!run.done.includes(k))
+const speaker=()=>step.art===undefined?mission.art:step.art
+const target=(a:Bi)=>a[mission.lang==='en'?0:player.ui]
+function begin(next:PickJob){
+  job=next
+  mission=missions[job.m]
+  run=job.k?emptyRun():player.runs[job.m]
+  if(!run.step&&!run.attempted)player.starts++
+  beforeXP=player.xp
+  beforeRank=mastery().rank
+  beforeBadges=badges()
+  lastRating=0
+  visit()
+  audio.fx('call')
+  activate()
+}
+function activate(){
+  screen='play'
+  pausedVoice=false
+  step=job.k?{kind:'reply',goals:[job.k],...probes[job.k][job.v]}:mission.steps[run.step]
+  words=[]
+  shuffled=(step.parts||[]).map((_,i)=>i)
+  for(let i=shuffled.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1))
+    ;[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]
+  }
+  if(shuffled.length&&shuffled.every((n,i)=>n===i)) shuffled.reverse()
+  guide=translated=allowOverride=false
+  picked=-1
+  result=feedback=null
+  speech='ended'
+  showingModel=false
+  advanced=level(player,goals())===2 && step.kind==='order'
+  const listening=step.kind==='listen'
+  if(listening && run.attempted) run.assisted=true
+  run.attempted=true
+  run.heard=false
+  mutedVoice=!player.voice
+  subtitles=mutedVoice
+  phonetics=player.phon
+  if(listening&&phonetics)run.assisted=true
+  save()
+  drawTurn()
+  if(player.voice) speakLine(false)
+}
+function speakLine(slow:boolean,model=false,again=false){
+  const key=remaining()[0]||goals()[0]
+  if(model&&!key)return
+  if(!model && step.kind==='listen' && (again||slow))run.assisted=true
+  if(slow) run.assisted=true
+  showingModel=model
+  save()
+  audio.speak(model?chunks[key].say:step.line,mission.lang,speaker(),slow,status=>{
+    if(screen!=='play')return
+    speech=status
+    document.body.classList.toggle('talk',status==='playing')
+    if(status==='ended' && !slow && !model){run.heard=true;save()}
+    if(status==='unavailable'){
+      mutedVoice=true
+      subtitles=true
+      if(step.kind==='listen')run.heard=false
+      save()
+    }
+    updateLine()
+  })
+}
+function lineText(){
+  const warning=mutedVoice?(player.voice?tr('Sin voz local disponible. Sigue con el texto.','No local voice available. Continue with text.'):tr('Voz desactivada','Voice off')):''
+  return (subtitles?'<blockquote lang="'+mission.lang+'">'+step.line+'</blockquote>':'')+
+    (translated?'<p class="translation">'+target(step.meaning)+'</p>':'')+
+    (phonetics?'<p class="phon">'+tr('Aprox.','Approx.')+' · '+step.phon+'</p>':'')+
+    (warning?'<div class="voiceNote">'+warning+'</div>':'')
+}
+function updateLine(){
+  if(!$('line'))return
+  $('line').innerHTML=lineText()
+  $('live').textContent=speech==='playing'?(showingModel?tr('Ejemplo','Model'):tr('Hablando','Speaking')):speech==='loading'?tr('Conectando','Connecting'):tr('En línea','Connected')
+  for(const [key,flag] of [['cc',subtitles],['translate',translated],['phon',phonetics]] as const){
+    document.querySelector('[data-do="'+key+'"]')?.setAttribute('aria-pressed',String(flag))
+  }
+}
+function drawTurn(preserveInput=false){
+  const i=run.step,m=mission,a=speaker(),p=missions[a],count=job.k?1:m.steps.length
+  const who=step.name||p.name,role=step.role||p.role
+  const label=job.k?bi(topics[job.topic]):bi(m.title)
+  const title=step.kind==='listen'?tr('Escucha','Listen'):step.kind==='choice'?tr('Decide','Decide'):step.kind==='order'&&!advanced?tr('Ordena','Build'):tr('Responde','Respond')
+  const old=preserveInput?(($('answer') as HTMLTextAreaElement)?.value||''):''
+  page(`<section class="stage enter">
+    <div class="trackrow">${tool('home','back',tr('Pausar y salir','Pause and exit'))}<div class="track">
+      <div class="row"><small>${label}</small><small>${num(i+1)} / ${num(count)}</small></div>
+      <div class="segments">${Array.from({length:count},(_,n)=>'<b class="'+(n<i?'past':n===i?'present':'')+'"></b>').join('')}</div></div></div>
+    <div class="caller"><div><small><i></i> ${bi(role)}</small><strong>${who}</strong></div>
+      <div class="signal"><div class="wave" aria-hidden="true">${'<b></b>'.repeat(27)}</div><small id="live"></small></div></div>
+    <div class="controls">${btn('repeat',icon('repeat')+'1×','soft',tr('Repetir voz','Replay voice'))}${btn('slowLine','0.75×','soft',tr('Escuchar despacio','Listen slowly'))}
+      ${btn('cc','CC','soft',tr('Subtítulos','Captions'))}${btn('translate',tr('Traducir','Translate'),'soft')}${btn('phon','Aa','soft',tr('Pronunciación aproximada','Spanish pronunciation guide'))}</div>
+    <div id="line">${lineText()}</div>
+    <div class="prompt"><div class="kicker">${title} <u></u> ${languageName(m.lang)}</div>
+    <h2>${bi(step.task)}</h2></div>
+    <div id="interaction"></div><div id="response" role="status"></div>
+    </section>`,screen,a)
+  updateLine()
+  drawInteraction()
+  if($('answer')) ($('answer') as HTMLTextAreaElement).value=old
+}
+function guideHTML(){
+  const k=remaining()[0]||goals()[0],ch=chunks[k]
+  if(!guide||!ch)return ''
+  player.cards[k].seen=Date.now()
+  save()
+  return `<div class="guide"><strong lang="${mission.lang}">${ch.say}</strong>
+    <p>${target(ch.meaning)}</p><div class="row">${btn('model',icon('play')+'1×','soft')}${btn('modelSlow','0.75×','soft')}${btn('hide',tr('Ocultar y repetir','Hide & recall'),'link')}</div>
+    <p class="phon">≈ ${ch.phon}<br>${ch.ipa||''}</p><p class="note">${bi(ch.tip)}</p></div>`
+}
+function drawInteraction(){
+  if(result){
+    $('interaction').innerHTML=''
+    drawFeedback()
+    return
+  }
+  const existing=($('answer') as HTMLTextAreaElement)?.value||''
+  if(step.options){
+    $('interaction').innerHTML=step.options.map((op,i)=>btn('option:'+i,'<span>'+String.fromCharCode(65+i)+'</span>'+bi(op),'option'+(picked===i?' wrong':''))).join('')
+  } else if(step.parts && !advanced){
+    const parts=step.parts
+    $('interaction').innerHTML=`<div class="sentence">${words.length?words.map((id,pos)=>btn('undo:'+pos,parts[id],'token chosen')).join(''):'<span>'+tr('Toca los bloques en orden','Tap the chunks in order')+'</span>'}</div>
+      <div class="bank">${shuffled.map(id=>words.includes(id)?'<button class="token empty" disabled>'+parts[id]+'</button>':btn('word:'+id,parts[id],'token')).join('')}</div>
+      <div class="row">${primary('check',tr('Confirmar','Check'))}${btn('help',tr('Ejemplo','Example'),'link')}${btn('clear',icon('repeat'),'link',tr('Reiniciar frase','Clear sentence'))}</div>${guideHTML()}`
+  } else {
+    const mode=level(player,goals())
+    const tags=goals().length>1?'<div class="tasklist">'+goals().map(k=>'<span class="'+(run.done.includes(k)?'hit':'')+'">'+(run.done.includes(k)?'✓ ':'○ ')+bi(chunks[k].task)+'</span>').join('')+'</div>':''
+    const placeholder=mission.lang==='en'?'Your reply…':'Uw antwoord…'
+    $('interaction').innerHTML=tags+`
+      <label for="answer" class="note">${mode===0?tr('Puedes usar el ejemplo. Luego ocúltalo y responde.','Try the example, then hide it and reply.'):tr('Dilo en voz alta y escríbelo.','Say it aloud, then type it.')}</label>
+      <textarea id="answer" lang="${mission.lang}" rows="2" autocomplete="off" maxlength="500" spellcheck="false" placeholder="${placeholder}"></textarea>
+      <div class="row">${primary('send',tr('Enviar','Send'))}${btn('help',icon('book')+tr('Ejemplo','Example'),mode===0?'soft':'link')}
+      ${advanced?btn('blocks',tr('Usar bloques','Use chunks'),'link'):''}</div>${guideHTML()}`
+    ;($('answer') as HTMLTextAreaElement).value=existing
+  }
+  drawFeedback()
+}
+function drawFeedback(){
+  const el=$('response')
+  el.innerHTML=result?`<div class="success enter">${icon('check')}<span>${bi(result)}</span></div>
+    <div class="row">${primary('next',job.k||run.step===mission.steps.length-1?tr('Ver resultado','View result'):tr('Continuar','Continue'))}
+    <small class="reward">+10 XP</small></div>`:feedback?'<div class="feedback">'+bi(feedback)+'</div>'+(allowOverride?btn('manual',tr('Mi frase sí lo expresa · sin rango','My reply works · no rank credit'),'link'):''):''
+  if(result||feedback)el.scrollIntoView({block:'nearest'})
+}
+function lose(msg:Bi,override=false){
+  run.miss=true
+  feedback=msg
+  allowOverride=override
+  audio.fx('bad')
+  save()
+  drawFeedback()
+}
+function resolveTurn(message:Bi,ok:boolean){
+  if(result)return
+  audio.stop()
+  document.body.classList.remove('talk')
+  speech='ended'
+  updateLine()
+  result=message
+  if(ok) run.score++
+  const slot=step.kind==='listen'&&(subtitles||!run.heard)?4:advanced?3:['listen','choice','order','reply'].indexOf(step.kind)
+  if(step.kind!=='listen'||run.heard||subtitles){
+    player.stats[slot][1]++
+    if(ok) player.stats[slot][0]++
+  }
+  commitTurn()
+  audio.fx(ok?'good':'token')
+  drawInteraction()
+  document.querySelector<HTMLButtonElement>('[data-do="next"]')?.focus({preventScroll:true})
+}
+function assessReply(manual=false){
+  if(!remaining().length)return
+  const input=$('answer') as HTMLTextAreaElement
+  const value=input.value.trim()
+  if(!value&&!manual){input.focus();return}
+  if(!manual && mission.lang==='en' && /^(?:sorry[ ,]*)?(?:(?:can|could|would) you (?:please )?(?:repeat (?:that|it)|say that again|speak more slowly)|pardon|come again)[?.! ]*$/i.test(value)){
+    input.value=''
+    feedback=['Buena aclaración. Escucha de nuevo.','Good clarification. Listen again.']
+    allowOverride=false
+    drawFeedback()
+    speakLine(false,false,true)
+    return
+  }
+  const accepted=manual?remaining().slice(0,1):remaining().filter(k=>judge(value,k))
+  if(!accepted.length){
+    const k=remaining()[0]
+    const msg:Bi=k==='receipt'&&/logs?/i.test(value)?['Alex no tiene registros internos. Pide el recibo.','Alex can’t access internal logs. Ask for a receipt.']:
+      k==='update'&&/soon|later|asap/i.test(value)?['Da un plazo concreto, por ejemplo mañana.','Give a clear time, such as tomorrow.']:
+      ['No reconocí esa parte. '+chunks[k].task[0],'I missed that part. '+chunks[k].task[1]]
+    lose(msg,true)
+    return
+  }
+  if(manual || accepted.some(k=>Date.now()-player.cards[k].seen<DAY))run.assisted=true
+  const grade=run.miss?1:run.assisted?2:3
+  for(const k of accepted){
+    run.done.push(k)
+    if(grade===3)run.independent++
+    observe(player.cards[k],grade,Date.now(),job.v)
+  }
+  input.value=''
+  allowOverride=false
+  if(!remaining().length){
+    const success:Bi=grade===3?['Mensaje recibido sin pistas.','Message received without hints.']:['Mensaje recibido. Prueba sin ayuda la próxima vez.','Message received. Try without help next time.']
+    resolveTurn(success,grade===3)
+  } else {
+    feedback=accepted.includes('receipt')?['Alex envió el comprobante P-482.','Alex sent receipt P-482.']:['Recibido. '+chunks[remaining()[0]].task[0],'Got it. '+chunks[remaining()[0]].task[1]]
+    audio.fx('token')
+    guide=false
+    drawInteraction()
+    $('answer').focus({preventScroll:true})
+    save()
+  }
+}
+// Confirmación atómica antes de mostrar la recompensa. El botón solo navega.
+function commitTurn(){
+  player.xp+=10
+  const again=!job.k && run.step+1<mission.steps.length
+  if(again){
+    player.runs[job.m]={...emptyRun(),step:run.step+1,score:run.score,independent:run.independent,decision:run.decision}
+    save()
+    return
+  }
+  finalScore=run.score
+  if(!job.k){
+    player.wins[job.m]++
+    player.best[job.m]=Math.max(player.best[job.m],finalScore)
+    player.runs[job.m]=emptyRun()
+  }
+  finishJob(player,job)
+  finalAward=badges().filter(b=>!beforeBadges.some(a=>a[0]===b[0]))
+  save()
+}
+function nextStep(){
+  if(!result)return
+  if(!job.k && run.step+1<mission.steps.length){
+    run=player.runs[job.m]
+    return activate()
+  }
+  audio.fx(mastery().rank>beforeRank?'rank':'win')
+  victory()
+}
+function victory(){
+  screen='win'
+  const promoted=mastery().rank>beforeRank,rank=bi(ranks[mastery().rank])
+  const chapter=job.k?tr('Reto completado','Challenge complete'):tr('Misión cumplida','Mission complete')
+  const end=job.k?bi(chunks[job.k].task):bi(mission.outcome)
+  const reward=finalAward.map(a=>'<span class="award">'+icon('medal')+bi(a)+'</span>').join('')
+  const decision=mission.steps.find(s=>s.kind==='choice')
+  const consequence=!job.k&&run.decision>=0&&decision?.feedback?bi(decision.feedback[run.decision]):''
+  const short=player.today>=2 && localOK
+  const k=job.k||(missionGoals[job.m].slice().sort((a,b)=>player.cards[a].due-player.cards[b].due)[0])
+  const due=player.cards[k].due
+  const date=new Date(due).toLocaleDateString(player.ui?'en-US':'es-DO',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
+  const reminder=due&&localOK?'<p class="note">'+tr('Próximo repaso sugerido','Suggested review')+' · '+date+'<br>'+bi(chunks[k].task)+'</p>':''
+  page(`<section class="stage ending enter">
+    <div class="kicker">${icon('medal')}${chapter} <u></u> +${player.xp-beforeXP} XP</div>
+    <h1>${promoted?tr('Ascenso','Rank up'):tr('Canal','Channel')}<br><em>${promoted?rank:tr('cerrado','closed')}</em></h1>
+    <p>${end}</p>
+    ${consequence?'<p class="note">'+consequence+'</p>':''}
+    <div class="metric">${tr('Turnos sin ayuda','Unaided turns')}<strong>${finalScore} / ${job.k?1:mission.steps.length}</strong></div>
+    ${bar(finalScore,job.k?1:mission.steps.length)}
+    <div class="row prizes">${reward}</div>${reminder}
+    <div class="row taste"><span>${tr('¿Más de este tema?','More of this topic?')}</span>${btn('rate:1',tr('Sí','Yes'),lastRating===1?'pill active':'pill')}${btn('rate:-1',tr('Menos','Less'),lastRating===-1?'pill active':'pill')}</div>
+    ${short?'<p class="note">'+tr('Buen momento para descansar. Tu progreso está guardado.','A good time for a break. Progress saved.')+'</p>':''}
+    <div class="row">${primary('home',tr('Volver al inicio','Back home'))}${btn('stats',tr('Mi progreso','My progress'),'soft')}</div>
+    </section>`,screen,speaker())
+}

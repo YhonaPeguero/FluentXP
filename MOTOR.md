@@ -1,0 +1,48 @@
+# Motor de aprendizaje y recomendación
+
+## Qué cambia con cada decisión
+
+Una petición de registros en el trabajo puede volver como una partida que se cerró antes de terminar. Pedir un comprobante al cliente requiere otra formulación. El sistema conserva un registro por intención, separa cada clave neerlandesa y alterna dos situaciones de transferencia. El objetivo es recuperar una función comunicativa fuera del diálogo original.
+
+1. El selector forma hasta 21 candidatos. Incluye historias interrumpidas, capítulos por explorar y una variante por intención. Respeta el filtro de idioma y el modo breve. Una preferencia por historia prima capítulos y aún permite un repaso importante.
+2. Combina continuidad, objetivos, dificultad, retraso, afinidad explícita y temas valorados. Reduce el peso de las últimas cuatro actividades y alterna variantes. Si se practica en modo mixto, observa las últimas 20 actividades y favorece ocasionalmente el neerlandés. No impone una proporción fija.
+3. Ofrece un ejemplo más visible si hizo falta ayuda. Si la intención se ha recuperado en días diferentes sin modelo, una tarea de ordenar puede pasar a producción libre. Siempre se puede volver a los bloques. El selector no agrega automáticamente más minutos a una sesión.
+4. El motor distingue dificultad, estabilidad y accesibilidad estimada. Usa la curva de FSRS v4 R = 1 / (1 + t / (9 S)), donde t se mide en días y S es estabilidad. Se adaptaron los pesos y ecuaciones de actualización del archivo original, con tres resultados y una política propia. No se instaló el paquete ni se reprodujo su planificador completo. La estimación no está calibrada con un historial personal.
+5. Un fallo reparado, una respuesta guiada y una producción libre tienen efectos diferentes. La práctica repetida el mismo día no multiplica la estabilidad ni acredita retención. Cada primer reto espaciado en las ventanas de días 1–6, 7–29 y 30 en adelante registra el resultado y el día real. Los límites también influyen en el siguiente vencimiento. Tras 32 días, un solo acierto no rellena tres pruebas. Se acotan los intervalos a 1–45 días.
+6. Los rangos representan hitos acumulados. La dificultad puede bajar de nuevo al cometer errores. Los indicadores de dominio son históricos y cubren comprensión, ordenación y producción escrita. El desempeño oral queda sin medir.
+
+Las reglas, umbrales y pesos son hipótesis comprobables. No hay optimización por permanencia, seguimiento de redes sociales, anuncios, rachas que se pierdan, premios aleatorios, notificaciones ni reproducción automática de otra partida. Se sugiere una pausa tras dos actividades. Hay cinco capítulos finitos y dos variantes por intención. La experiencia puede volverse familiar, por lo que el rendimiento en ellas no constituye una prueba de generalización ilimitada.
+
+## Qué se reutilizó
+
+| Fuente consultada | Aplicación y límites |
+|---|---|
+| [Monolith de ByteDance](https://github.com/bytedance/monolith) · Apache 2.0 | Actualización inmediata y claves estables, sin importar su canal distribuido ni sus pesos. Este repositorio no demuestra la fórmula de producción actual de TikTok. |
+| [X Algorithm](https://github.com/xai-org/x-algorithm) · Apache 2.0 | Separar búsqueda de candidatos, filtrado y decisión. Equilibrar continuidad y descubrimiento. La penalización de repeticiones se aplica a actividades e interlocuciones, no al tiempo de uso. No se importa código. |
+| [fsrs.js](https://github.com/open-spaced-repetition/fsrs.js) · MIT | Se inspeccionó el manifiesto y [el código del algoritmo](https://github.com/open-spaced-repetition/fsrs.js/blob/main/src/index.ts), blob 0e48ff55b2941edb4b913782c6849f090ca66b4f. Se adaptaron localmente las fórmulas de recuerdo, estabilidad y dificultad. Licencia conservada. El README aconseja [ts-fsrs](https://github.com/open-spaced-repetition/ts-fsrs). Conviene comparar una implementación mantenida antes de escalar a un historial grande. |
+| [Birdbrain de Duolingo](https://blog.duolingo.com/learning-how-to-help-you-learn-introducing-birdbrain/) | Ajustar la exigencia de la tarea a la práctica demostrada. Aquí se usan reglas observables, sin pretender tener su modelo entrenado ni sus resultados. |
+| [Hilo de Reddit](https://www.reddit.com/r/datasets/comments/rbnub8/) | Reddit denegó la lectura automatizada. No se atribuyeron conclusiones ni se importaron datasets, ficheros o comentarios. |
+| [Investigación sobre espaciado](https://doi.org/10.1111/lang.12479) y [transferencia](https://pubmed.ncbi.nlm.nih.gov/29733621/) | Evaluar recuperación diferida en otras situaciones. El calendario exacto y su efecto en este jugador requieren observación. |
+| [Lost Abroad Café](https://store.steampowered.com/app/2236490/) y [Chants of Sennaar](https://store.steampowered.com/app/1931770/) | Asignar una consecuencia a entender al interlocutor y usar pistas del contexto. Se preservó la estética original del piloto. No se extrajeron activos ni ejecutables ajenos. |
+
+## Comparación reproducible
+
+El agente de evaluación definió 14 casos sintéticos. Primero el selector adaptativo satisfizo 12. Se corrigieron el modo corto y el peso de viajes. Tras el ajuste, cumplió 14, frente a 8 del orden fijo y 9 del repaso más antiguo. Estos mismos casos se usaron para ajustar el programa. Son regresiones de producto, no una validación con usuarios independientes. Las alternativas sencillas hacen menos trabajo, porque el selector adaptativo ordena todos los candidatos.
+
+En Linux x64 y Node 24, tras calentamiento, la mediana por decisión en 50 lotes de 140 selecciones fue de 29,337 microsegundos para el selector adaptativo. El percentil 95 de las medias de lote fue de 43,639 microsegundos. Los resultados y fallos de cada alternativa están en measures.json. No son tiempos de renderizado.
+
+En Qt WebEngine se probaron los botones de 30 turnos y 32 retos en cada ancho. La automatización probó también cambio de idioma, pausa, error, pista, navegación y progreso. Las mediciones se tomaron en la misma máquina, con voz apagada y clics sintéticos. startMs abarca la tramitación del clic de inicio y la consulta del tamaño del documento, sin esperar un fotograma de GPU. La ruta de pruebas usa ejemplos correctos y comprueba ausencia de bloqueo. No es una prueba de inteligencia semántica. Se inspeccionaron además renders de escritorio y móvil con animaciones detenidas, incluidos inicio, incidente y entrevista. No se probaron FPS en móviles físicos, mezcla audible, latencia de voces reales ni una comparación visual ciega. Las pantallas pequeñas admiten desplazamiento y la banda de capítulos es horizontal.
+
+La evaluación independiente encontró y permitió corregir el crédito por consultar el cuaderno, el bloqueo al abandonar una respuesta completada, una tarjeta dañada que podía crear fechas inválidas y el sesgo contra quien no dispone de voz local. Hay 36 pruebas de nivel superior en Node, entre ellas una suite con 338 comprobaciones de intenciones.
+
+## Arquitectura y privacidad
+
+El cliente portable usa TypeScript compilado a JavaScript, HTML semántico, fondos WebP, CSS, Canvas 2D y Web Audio. La tipografía Barlow Condensed se empaquetó en WOFF con [SIL OFL](https://github.com/google/fonts/tree/main/ofl/barlowcondensed). Se reutilizó la ilustración original de Mara y se crearon cuatro escenas para la temporada. Los personajes son ilustraciones sin animación facial. La iluminación, partículas, lluvia, transiciones y señal de voz se componen en capas. El lienzo limita resolución y frecuencia, se detiene con la pestaña oculta y se omite con movimiento reducido o ahorro. Hay decodificación diferida de retratos pero los bytes de todo el contenido se entregan juntos. El archivo local conserva los recursos sin servidor ni service worker.
+
+Se eligió este formato para abrir y jugar sin una instalación de Node, sin descargar paquetes y sin un servidor. No se midió una implementación equivalente con Next.js, Three.js ni React Three Fiber, por lo que no se afirma que sean más lentos. No se necesita geometría navegable para estas llamadas.
+
+El cliente no recibe secretos. La política CSP usa hashes, bloquea conexiones de la aplicación y limita los activos a datos integrados. No se guardan respuestas escritas ni grabaciones. La síntesis recibe únicamente texto fijo e intenta usar voces declaradas locales. Las preferencias, aciertos, fechas y el avance quedan en localStorage cuando está disponible. Los controles del navegador, extensiones, teclados y proveedores de voz del dispositivo quedan fuera del control de la aplicación. No hay sincronización ni protección frente a alguien que edite el archivo o el perfil local.
+
+La revisión se limitó a los materiales leídos o incorporados, manifiestos, licencias, pruebas e inspección de los artefactos. Sin nuevos MCP, plugins, hooks, instaladores o dependencias de ejecución externas. Ningún repositorio, modelo ni proveedor completo se certificó como libre de vulnerabilidades. Los documentos de referencia no se ejecutaron. Las pruebas verifican que las imágenes y la fuente en el juego coincidan byte a byte con sus originales de distribución y que los hashes CSP correspondan al código real.
+
+No hay backend, APIs remotas ni lógica secreta en esta edición. Si se decide integrar voz o IA remota, usar un intermediario autenticado con secretos del lado servidor, consentimiento específico, validación de tamaño, formato y esquema, límites de uso, eliminación de audio y separación entre texto no confiable y reglas de puntuación. El servidor debe controlar resultados competitivos o privados. Una interfaz TypeScript y CSP no sustituyen esas medidas.

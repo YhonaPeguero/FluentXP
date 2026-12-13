@@ -1,0 +1,45 @@
+{
+  "node": "v24.24.0",
+  "platform": "linux",
+  "arch": "x64",
+  "cases": 14,
+  "batches": 50,
+  "batchSize": 140,
+  "checksum": 79200,
+  "results": [
+    {
+      "method": "fixed",
+      "passes": 8,
+      "failures": [
+        "Objetivo profesional",
+        "Objetivo de viajes",
+        "Variedad después de cuatro EN",
+        "Turno vencido",
+        "Cambiar de situación",
+        "Priorizar dificultad reciente"
+      ],
+      "medianUs": 0.179,
+      "p95Us": 0.703
+    },
+    {
+      "method": "dueFirst",
+      "passes": 9,
+      "failures": [
+        "Objetivo profesional",
+        "Objetivo de viajes",
+        "Variedad después de cuatro EN",
+        "Cambiar de situación",
+        "Priorizar dificultad reciente"
+      ],
+      "medianUs": 0.481,
+      "p95Us": 1.634
+    },
+    {
+      "method": "adaptive",
+      "passes": 14,
+      "failures": [],
+      "medianUs": 29.337,
+      "p95Us": 43.639
+    }
+  ]
+}
