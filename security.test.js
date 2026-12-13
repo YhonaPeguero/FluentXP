@@ -56,7 +56,14 @@ test('El HTML corresponde a las fuentes y no requiere servicios ni bibliotecas e
   const external = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|getUserMedia|MediaRecorder|eval|import|require)\s*\(|\b(?:indexedDB|sessionStorage|document\.cookie)\b/
   assert.equal(js.match(external)?.[0], undefined)
   assert.doesNotMatch(css, /@import|url\(\s*["']?(?:https?:|\/\/)/i)
-  assert.equal(/<(?:link|iframe|object|embed)\b|\b(?:src|href)=["'](?:https?:|\/\/)/i.test(html), false)
+  // Solo se admiten los dos iconos incrustados con sus bytes originales.
+  const icons = [
+    '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,' + read('favicon.svg').toString('base64') + '">',
+    '<link rel="apple-touch-icon" href="data:image/png;base64,' + read('apple-touch-icon.png').toString('base64') + '">'
+  ]
+  for (const icon of icons) assert.ok(html.includes(icon))
+  const withoutIcons = icons.reduce((page, icon) => page.replace(icon, ''), html)
+  assert.equal(/<(?:link|iframe|object|embed)\b|\b(?:src|href)=["'](?:https?:|\/\/)/i.test(withoutIcons), false)
   assert.match(js, /localService\s*===\s*true/)
 })
 

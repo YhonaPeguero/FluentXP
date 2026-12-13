@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>FluentXP</title>
+  <defs>
+    <linearGradient id="sun" x2="1" y2="1">
+      <stop stop-color="#ffcf7a"/>
+      <stop offset="1" stop-color="#ff7047"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#071522"/>
+  <path fill="url(#sun)" d="M6 11h52L49 23H15zm13 18h26l-9 12h-8z"/>
+  <path fill="#7fefda" d="M31 47h14l-7 10z"/>
+</svg>

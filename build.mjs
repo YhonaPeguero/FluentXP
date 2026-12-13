@@ -14,6 +14,8 @@ const html = `<!doctype html>
 <meta http-equiv="Content-Security-Policy" content="${policy}">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#06111b">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,${read("favicon.svg").toString("base64")}">
+<link rel="apple-touch-icon" href="data:image/png;base64,${read("apple-touch-icon.png").toString("base64")}">
 <title>FluentXP · 01</title>
 <!-- ${file('OFL.txt')}\n${file('FSRS-LICENSE.txt')} -->
 <style>${css}</style></head>

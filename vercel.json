@@ -1,0 +1,4 @@
+{
+  "buildCommand": "mkdir -p dist && cp FluentXP.html dist/index.html && cp favicon.svg favicon.ico apple-touch-icon.png dist/",
+  "outputDirectory": "dist"
+}
