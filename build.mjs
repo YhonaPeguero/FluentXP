@@ -8,7 +8,7 @@ const modules = ['campaign','transfer','adaptive','storage','sound','view','rig'
 const source = modules.map(name=>stripTypeScriptTypes(file(name+'.ts'))).join('\n')
 const clips = JSON.stringify(JSON.parse(file('voice-clips.json'))).replaceAll('<','\\u003c')
 const js = "(()=>{\n'use strict'\n"+file('matcher.js')+'\nconst artFiles='+JSON.stringify(imgs)+'\nconst themeSource='+JSON.stringify('data:audio/mpeg;base64,'+read('marea.mp3').toString('base64'))+'\nconst clips='+clips+'\n'+source+'\n})()'
-const css = ['style','play','responsive','story'].map(n=>file(n+'.css')).join('\n').replace('FONT_DATA',read('title.woff').toString('base64'))
+const css = ['style','play','responsive','story','menu'].map(n=>file(n+'.css')).join('\n').replace('FONT_DATA',read('title.woff').toString('base64'))
 const policy = "default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; media-src data:; font-src data:; object-src 'none'; style-src "+hash(css)+"; script-src "+hash(js)
 const html = `<!doctype html>
 <html lang="es"><head><meta charset="utf-8">

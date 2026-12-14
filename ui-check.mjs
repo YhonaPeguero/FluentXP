@@ -24,10 +24,12 @@ function test(routes,keys,models){
   const start=performance.now()
   try {
     tap('settings')
+    tap('section:2')
     tap('reset')
     tap('erase')
     tap('home')
     tap('settings')
+    tap('section:1')
     const voice=d.querySelector('[data-pref="voice"]')
     if(voice.checked)voice.click()
     tap('close')

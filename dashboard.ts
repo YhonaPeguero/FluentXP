@@ -47,17 +47,28 @@ function explain(){
 function pickList(label:string,key:string,values:string[]){
   return `<label class="setting">${label}<select data-pref="${key}">${values.map((v,i)=>'<option value="'+i+'" '+((player as any)[key]===i?'selected':'')+'>'+v+'</option>').join('')}</select></label>`
 }
+let preferencePage=0
 function settings(){
-  return pickList(tr('Interfaz','Interface'),'ui',['Español','English'])+
-    pickList(tr('Práctica sugerida','Recommended practice'),'language',[tr('Ambos · prioridad inglés','Both · English first'),'English','Nederlands'])+
+  const names=[tr('Práctica','Practice'),tr('Sonido','Sound'),tr('Pantalla','Display')]
+  const interests=topics.map((topic,i)=>btn('like:'+i,
+    icon('check')+bi(topic),'pill',bi(topic),!!player.likes[i])).join('')
+  const practice=pickList(tr('Idioma de práctica','Practice language'),'language',[tr('Ambos · inglés primero','Both · English first'),'English','Nederlands'])+
     pickList(tr('Objetivo','Goal'),'focus',[tr('Equilibrado','Balanced'),tr('Equipo técnico','Tech team'),tr('Entrevista','Interview'),tr('Viajes y hotel','Travel & hotel')])+
-    pickList(tr('Sesión','Session'),'length',[tr('Automática','Automatic'),tr('Corta · 1 min','Quick · 1 min'),tr('Priorizar historias · 3–5 min','Prefer stories · 3–5 min')])+
-    '<p class="micro">'+tr('Mis intereses','My interests')+'</p><div class="row">'+topics.map((t,i)=>btn('like:'+i,(player.likes[i]?'✓ ':'')+bi(t),player.likes[i]?'pill active':'pill')).join('')+'</div>'+
-    audioSettings()+
-    '<label class="setting">'+tr('Fonética aproximada','Spanish phonetics')+'<input type="checkbox" data-pref="phon" '+(player.phon?'checked':'')+'></label>'+
-    pickList(tr('Gráficos','Graphics'),'quality',[tr('Automáticos','Auto'),tr('Ahorro','Eco'),tr('Altos','High')])+
-    '<p class="note">'+tr('Solo se guarda el progreso y tus preferencias en este navegador. Sin micrófono ni envío de respuestas. Usa datos ficticios.','Only progress and preferences are saved in this browser. No microphone or answer uploads. Use fictional details.')+'</p>'+
-    '<div class="row">'+primary('close',tr('Listo','Done'))+btn('reset',tr('Borrar progreso','Reset progress'),'link')+'</div>'
+    pickList(tr('Duración','Length'),'length',[tr('Automática','Automatic'),tr('Reto · 1 min','Challenge · 1 min'),tr('Historia · 3–5 min','Story · 3–5 min')])+
+    '<h3>'+tr('Mis intereses','My interests')+'</h3><div class="interests">'+interests+'</div>'+
+    '<p class="note">'+tr('Personaliza tu práctica libre.','Tailor your free play suggestions.')+'</p>'
+  const display=pickList(tr('Idioma de la interfaz','Interface language'),'ui',['Español','English'])+
+    pickList(tr('Gráficos','Graphics'),'quality',[tr('Automáticos','Auto'),tr('Ahorro de energía','Power saving'),tr('Altos','High')])+
+    '<label class="setting">'+tr('Guía de pronunciación','Pronunciation guide')+'<input type="checkbox" data-pref="phon" '+(player.phon?'checked':'')+'></label>'+
+    '<p class="note">'+tr('Muestra una pronunciación aproximada para hispanohablantes.','Show an approximate pronunciation guide for Spanish speakers.')+'</p>'+
+    '<h3>'+tr('Datos locales','Local data')+'</h3><p class="note">'+tr('Tu progreso se guarda en este navegador. El juego no usa el micrófono ni envía tus respuestas.','Progress stays in this browser. The game never uses your microphone or sends your answers.')+'</p>'+
+    btn('reset',tr('Borrar progreso','Reset progress'),'link danger')
+  return '<div class="sections" role="group" aria-label="'+tr('Secciones de ajustes','Settings sections')+'">'+
+    names.map((name,i)=>btn('section:'+i,name,'section','',preferencePage===i)).join('')+'</div>'+
+    [practice,audioSettings(),display].map((content,i)=>
+      '<section aria-label="'+names[i]+'"'+(preferencePage===i?'':' hidden')+'>'+content+'</section>').join('')+
+    '<div class="actionsEnd"><span>'+ (localOK?icon('check')+tr('Guardado automático','Auto-save on'):tr('Solo esta sesión','Session only'))+
+    '</span>'+primary('close',tr('Listo','Done'))+'</div>'
 }
 function report(){
   const {free,retained,rank}=mastery()
@@ -67,16 +78,17 @@ function report(){
   const byLanguage=['en','nl'].map(lang=>{
     const set=keys.filter(k=>goalLang(k)===lang)
     const count=set.filter(k=>player.cards[k].retained).length
-    return row(languageName(lang)+' · '+tr('recuerdo','recall'),count+' / '+set.length)
+    return row(languageName(lang),count+' / '+set.length)
   }).join('')
   const awards=badges()
   return '<div class="rankbanner">'+icon('shield')+bi(ranks[rank])+' · '+player.xp+' XP</div>'+
-    row(tr('Intenciones sin modelo','Skills used independently'),free+'/16')+bar(free,16)+
-    row(tr('Recordadas tras 24 h','Recalled after 24 h'),retained+'/16')+bar(retained,16)+byLanguage+
-    '<p class="note">'+tr('XP por práctica. Los primeros rangos exigen 3 y 7 intenciones sin modelo. Después de las 7, recuerda 3 y luego 8 tras al menos 24 h. El rango combina ambos idiomas.','XP rewards practice. Early ranks require 3 and 7 independent skills. After 7, recall 3 and then 8 after at least 24 hours. Rank spans both languages.')+'</p>'+
-    fmt.map((v,i)=>row(v,player.stats[i].join(' / '))).join('')+
+    row(tr('Objetivos sin pistas','Skills used independently'),free+' / 16')+bar(free,16)+
+    row(tr('Objetivos recordados tras 24 h','Recalled after 24 h'),retained+' / 16')+bar(retained,16)+'<div class="languages">'+byLanguage+'</div>'+
+    '<details class="rankHelp"><summary>'+tr('Cómo subir de rango','How to rank up')+'</summary><p class="note">'+tr('Ganas XP al practicar. Cumple primero 3 y luego 7 objetivos sin pistas. Para los últimos dos rangos, recuerda 3 y luego 8 tras 24 horas o más. Cuentan ambos idiomas.','Earn XP by practicing. Use 3 and then 7 skills without hints. For the last two ranks, recall 3 and then 8 skills after at least 24 hours. Both languages count.')+'</p></details>'+
+    '<h3>'+tr('Resultados','Results')+'</h3>'+
+    fmt.map((v,i)=>row(v,player.stats[i][1]?player.stats[i].join(' / '):'—')).join('')+
     row(tr('Días activos','Active days'),String(player.visits))+
-    '<h3>'+tr('Recuerdo diferido','Delayed recall')+'</h3>'+[1,7,30].map((day,i)=>{
+    '<h3>'+tr('Lo que recuerdas','Delayed recall')+'</h3>'+[1,7,30].map((day,i)=>{
       const measured=total.filter(c=>c.checks[i])
       return row(tr('Desde el día ','From day ')+day,measured.length?measured.filter(c=>c.checks[i]===3).length+' / '+measured.length:'—')
     }).join('')+'<p class="note">'+tr('Primer reto por expresión en cada intervalo. Sin datos, no hay penalización. El rango no certifica fluidez oral.','First challenge per skill in each window. Missing observations are not failures. Rank does not certify speaking fluency.')+'</p>'+
@@ -89,7 +101,7 @@ function notebook(){
       const due=c.tries?c.due<=Date.now()?tr('Disponible','Due'):tr('En ','In ')+Math.ceil((c.due-Date.now())/DAY)+' d':tr('Nueva','New')
       return `<details data-key="${k}" class="entry"><summary><strong>${bi(ch.task)}</strong><small>${due}</small></summary>
       <strong lang="${goalLang(k)}">${ch.say}</strong><p>${ch.meaning[goalLang(k)==='en'?0:player.ui]}</p><p class="note">${ch.ipa||''} · ≈ ${ch.phon}<br>${bi(ch.tip)}</p>
-      <p class="note">${tr('Sin modelo','Without a model')} · ${c.free}/${c.tries} &nbsp; ${tr('Recuerdo diferido','Delayed recall')} · ${c.retained}</p>
+      <p class="note">${tr('Sin modelo','Without a model')} · ${c.free}/${c.tries} &nbsp; ${tr('Lo que recuerdas','Delayed recall')} · ${c.retained}</p>
       <div class="row">${btn('hear:'+k,icon('play')+'1×','soft')}${btn('slow:'+k,'0.75×','soft')}${btn('train:'+k,tr('Practicar','Practice'),'soft')}</div></details>`
     }).join('')
 }
@@ -99,17 +111,23 @@ function openPanel(which:string){
   const previous=document.activeElement as HTMLElement|null
   const restore=previous?.dataset?.pref==='ui'?'[data-pref="ui"]':
     previous?.dataset?.do?.startsWith('like:')?'[data-do="'+previous.dataset.do+'"]':''
-  const soundOpen=modal.open && modal.querySelector?.('.mixer[open]')
+  if(which==='settings' && prior!=='settings' && prior!=='reset')preferencePage=0
+  modal.dataset.panel=which
   popup=which
   audio.stop()
   theme.sample(false)
   document.body.classList.remove('talk')
+  const mark=which==='settings'?'gear':which==='stats'?'shield':which==='book'?'book':'target'
   const title=which==='settings'?tr('Ajustes','Settings'):which==='stats'?tr('Mi progreso','My progress'):which==='book'?tr('Frases clave','Key phrases'):which==='reset'?tr('¿Borrar todo?','Reset everything?'):bi(job.why)
-  const body=which==='settings'?settings():which==='stats'?report():which==='book'?notebook():which==='reset'?'<p>'+tr('Se perderán las partidas y los repasos de esta temporada en este navegador.','All progress and reviews for this season in this browser will be lost.')+'</p>'+btn('erase',tr('Sí, borrar','Yes, reset'),'soft')+btn('close',tr('Cancelar','Cancel')):explain()
-  modal.innerHTML='<div class="modalhead"><h2 id="modalTitle">'+title+'</h2>'+tool('close','close',tr('Cerrar','Close'))+'</div><div class="inside">'+body+'</div>'
-  if(!modal.open) modal.showModal()
+  const reset='<p>'+tr('Se borrarán tus partidas, XP, repasos y preferencias de este navegador. Esta acción es permanente.','All saves, XP, reviews and preferences in this browser will be permanently removed.')+'</p>'+
+    '<div class="row">'+primary('settings',tr('Cancelar','Cancel'))+btn('erase',tr('Sí, borrar','Reset everything'),'soft danger')+'</div>'
+  const body=which==='settings'?settings():which==='stats'?report():which==='book'?notebook():which==='reset'?reset:explain()
+  modal.innerHTML='<div class="modalhead"><h2 id="modalTitle">'+icon(mark)+title+'</h2>'+tool('close','close',tr('Cerrar','Close'))+'</div><div class="inside">'+body+'</div>'
+  if(!modal.open){
+    modal.showModal()
+    modal.scrollTop=0
+  }
   else {
-    if(prior===which && soundOpen)modal.querySelector?.('.mixer')?.setAttribute('open','')
     if(prior!==which)modal.scrollTop=0
     modal.querySelector?.<HTMLElement>(prior===which && restore?restore:'.modalhead button')?.focus()
   }

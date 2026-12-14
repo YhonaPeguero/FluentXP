@@ -9,7 +9,9 @@ function refresh(){
   } else victory()
 }
 function closePanel(){
+  const restore=popup==='settings'?'settings':popup==='stats'?'stats':''
   if(modal.open) modal.close()
+  if(restore)document.querySelector<HTMLButtonElement>('header [data-do="'+restore+'"]')?.focus({preventScroll:true})
   popup=''
   audio.stop()
   theme.sample(false)
@@ -91,6 +93,15 @@ function act(code:string){
   const [action,arg]=code.split(':')
   const n=Number(arg)
   if(['settings','why','stats','book','reset'].includes(action))return openPanel(action)
+  if(action==='section' && popup==='settings' && n!==preferencePage){
+    preferencePage=n
+    audio.stop()
+    theme.sample(false)
+    modal.querySelectorAll<HTMLButtonElement>('.section').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===n)))
+    modal.querySelectorAll<HTMLElement>('.inside>section').forEach((section,i)=>section.hidden=i!==n)
+    modal.scrollTop=0
+    return
+  }
   if(action==='music')return theme.toggle()
   if(action==='close')return closePanel()
   if(action==='restartStory' && screen==='story' && storyClosed()){

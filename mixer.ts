@@ -11,14 +11,14 @@ function audioSettings(){
     '<label class="setting">'+label+'<input type="checkbox" data-pref="'+key+'" '+(player[key]?'checked':'')+'></label>'
   const level = (key:'voiceLevel'|'fxLevel'|'ambientLevel',label:string) =>
     `<label class="volume">${label}<input type="range" min="0" max="100" step="1" value="${player[key]}" data-level="${key}" aria-label="${label}"><output id="${key}">${player[key]}%</output></label>`
-  return '<details class="mixer"><summary>'+icon('sound')+tr('Sonido y voces','Sound & voices')+'</summary>'+
+  return '<div class="mixer">'+
     option('voice',tr('Voz automática','Auto-play dialogue'))+
     level('voiceLevel',tr('Voz','Voice'))+
     '<div class="row">'+btn('sample:en',icon('play')+'English','soft',tr('Probar voz en inglés','Test English voice'))+
     btn('sample:nl',icon('play')+'Nederlands','soft',tr('Probar voz en neerlandés','Test Dutch voice'))+'</div>'+
     '<p id="voiceStatus" class="note" role="status">'+tr('Si falta una voz local, el inglés tiene audio de respaldo.','English includes backup audio if a local voice is missing.')+'</p>'+
     option('fx',tr('Efectos de sonido','Sound effects'))+level('fxLevel',tr('Efectos','Effects'))+
-    option('menuMusic',tr('Música del menú','Menu music'))+level('ambientLevel',tr('Música','Music'))+'</details>'
+    option('menuMusic',tr('Música del menú','Menu music'))+level('ambientLevel',tr('Música','Music'))+'</div>'
 }
 
 function sampleVoice(lang:SpokenLanguage){

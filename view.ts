@@ -1,5 +1,5 @@
 declare const artFiles:string[]
-declare function judge(line:string,goal:string):boolean
+declare function judge(line:string,goal:string,context?:string):boolean
 const $=(id:string)=>document.getElementById(id)!
 const root=document.querySelector('main')!
 const header=document.querySelector('header')!
@@ -49,7 +49,7 @@ function hud(){
   const rank=mastery().rank
   document.documentElement.lang=player.ui?'en':'es'
   header.innerHTML=btn('home','<svg class="logo" viewBox="0 0 36 32" aria-hidden="true"><path d="M0 2h35l-6 8H6zm9 12h17l-6 8h-5zm8 11h8l-4 6z"/></svg>FLUENT<em>XP</em>','brand',tr('Inicio','Home'))+
-  '<nav>'+btn('stats',icon('shield')+'<span>'+bi(ranks[rank])+'</span><b>'+player.xp+' XP</b>','rank',tr('Mi progreso','My progress'))+
+  '<nav aria-label="'+tr('Controles del juego','Game controls')+'">'+btn('stats',icon('shield')+'<span>'+bi(ranks[rank])+'</span><b>'+player.xp+' XP</b>','rank',tr('Mi progreso','My progress'))+
   theme.button()+btn('lang',icon('globe')+(player.ui?'EN':'ES'),'locale',tr('Cambiar interfaz a inglés','Switch interface to Spanish'))+
   tool('settings','gear',tr('Ajustes','Settings'))+'</nav>'
 }

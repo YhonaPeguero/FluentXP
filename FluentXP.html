@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; media-src data:; font-src data:; object-src 'none'; style-src 'sha256-Uu5wqa9LCu/DwdDcpw9HxoLcaU+x60PEkyN0cv3dw2s='; script-src 'sha256-DtB4il/a1l4KtAqplGWElwAJ8LYbMbubV0WWryQwy3s='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; media-src data:; font-src data:; object-src 'none'; style-src 'sha256-3RZC80osP9IpMd9NvkJzFaLxJ2i36jDWfNAOLb4aGes='; script-src 'sha256-eqtVhzVqC9d9ImTH48GiGQrT8TeO32FmMoy+vq8Gfrg='">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#06111b">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHRpdGxlPkZsdWVudFhQPC90aXRsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic3VuIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjZmZjZjdhIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmNzA0NyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwNzE1MjIiLz4KICA8cGF0aCBmaWxsPSJ1cmwoI3N1bikiIGQ9Ik02IDExaDUyTDQ5IDIzSDE1em0xMyAxOGgyNmwtOSAxMmgtOHoiLz4KICA8cGF0aCBmaWxsPSIjN2ZlZmRhIiBkPSJNMzEgNDdoMTRsLTcgMTB6Ii8+Cjwvc3ZnPgo=">
@@ -248,15 +248,6 @@ summary{cursor:pointer;padding:9px 0}
 .entry strong{font-size:21px}
 .entry small{color:var(--cool);float:right;margin:5px 0 0 8px}
 #notice:not(:empty){position:fixed;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:88%;background:#132c3e;color:white;border:1px solid var(--cool);border-radius:7px;padding:10px 16px;z-index:10;font-size:15px}
-.mixer{margin:12px 0;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#04131d85}
-.mixer summary{padding:14px 0;color:var(--cool);font-weight:700;cursor:pointer}
-.mixer summary .icon{margin:0 8px;vertical-align:middle}
-.mixer .setting{border:0;padding:4px 0}
-.mixer .row{gap:6px;flex-wrap:wrap}
-.mixer .soft{flex:1;padding:9px 6px}
-.volume{display:grid;grid-template-columns:minmax(4em,auto) 1fr 3em;gap:8px;align-items:center;font-size:14px;color:var(--muted);padding-bottom:10px}
-.volume input{min-width:0;width:100%;height:38px;accent-color:var(--hot);cursor:pointer}
-.volume output{text-align:right;font-variant-numeric:tabular-nums}
 
 body:not([data-mode=home]) #world:after{background:linear-gradient(90deg,#04121ffb 0%,#061523f0 34%,#061422bf 47%,#06142204 73%),linear-gradient(#03101caa,transparent 23%,transparent 62%,#03101caf)}
 .stage{margin:auto 0;padding:28px 0 42px;width:min(48vw,635px)}
@@ -604,6 +595,116 @@ body[data-mode=play] #light:after{
 @media(max-width:720px){
   body[data-mode=play] #world:before{inset:0 0 12%}
   body[data-mode=play] #light:after{height:8%;width:100%}
+}
+
+/* Controles del juego y ventanas del menú */
+header nav button{border:1px solid var(--line);background:#071827db;border-radius:8px}
+header nav .rank{padding-inline:12px}
+header nav .locale{gap:6px}
+header nav .icon{width:19px;height:19px}
+dialog{
+  --edge:clamp(16px,4vw,26px);
+  width:min(560px,calc(100vw - 24px));
+  max-width:none;
+  max-height:calc(100svh - 32px);
+  background:linear-gradient(135deg,#10293a,#081827 50%,#081522);
+  border-color:#90b1c454;
+  scrollbar-width:thin;
+  scrollbar-color:#456579 #0a1927;
+  overflow-wrap:anywhere
+}
+dialog .modalhead{padding:14px var(--edge);background:#0e2434;gap:12px}
+.modalhead h2{display:flex;align-items:center;gap:12px;line-height:1.08;letter-spacing:.01em}
+.modalhead h2 .icon{width:25px;height:25px;color:var(--hot)}
+.modalhead .tool{border-radius:50%;background:#05111c66}
+dialog .inside{padding:20px var(--edge) 22px}
+.inside h3{font-size:23px;line-height:1.15;letter-spacing:.01em;margin:20px 0 10px}
+.inside .note{color:var(--muted);margin:10px 0;line-height:1.5}
+.sections,.interests,.languages{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sections{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;margin-bottom:8px;background:#030f1ac9;border:1px solid #aecbd52b;border-radius:10px}
+.section{font-size:15px;color:#becfda;line-height:1.25;padding:8px 4px;border-radius:6px}
+.section[aria-pressed=true]{background:#1c3d4c;color:var(--cool);box-shadow:inset 0 -2px var(--cool)}
+.inside .setting{font-weight:600;font-size:15px;line-height:1.4;color:#eef5fa;min-height:60px}
+.inside select{font-weight:400;font-size:16px;width:54%;max-width:none;min-width:0;min-height:44px;border-radius:7px;padding:8px 10px;cursor:pointer}
+.inside select:hover{border-color:var(--cool)}
+.interests button{justify-content:flex-start;border-radius:8px;gap:8px;text-align:left}
+.interests [aria-pressed=true]{border-color:var(--cool);background:#7fefda12;color:var(--cool)}
+.interests .icon{width:17px;height:17px;border-radius:50%;background:var(--cool);color:var(--ink);padding:2px;stroke-width:3}
+.interests [aria-pressed=false] .icon{background:transparent;border:1px solid #9db7c8;color:transparent}
+.actionsEnd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.actionsEnd span{font-size:13px;display:flex;align-items:center;gap:6px;color:var(--muted)}
+.actionsEnd .icon{width:16px;height:16px;color:var(--cool)}
+.actionsEnd .primary{min-height:46px;min-width:135px;gap:16px;padding:9px 17px;font-size:20px}
+.actionsEnd .primary .icon{color:inherit;width:20px;height:20px}
+.inside .danger{color:#ffab99;border:1px solid #f99b833d;padding-inline:13px}
+.inside .danger:hover{background:#f1846e1a}
+.inside .setting:has(input){cursor:pointer}
+.inside input[type=checkbox]{appearance:none;width:46px;height:26px;border:1px solid #7892a4;background:#30475a;border-radius:20px;margin:0;padding:3px;cursor:pointer}
+.inside input[type=checkbox]:before{content:"";display:block;width:18px;height:18px;background:white;border-radius:50%}
+.inside input:checked{background:var(--cool);border-color:var(--cool)}
+.inside input:checked:before{transform:translateX(20px);background:var(--ink)}
+.mixer .setting{border:0;min-height:44px;padding:10px 0 2px}
+.mixer .row{gap:8px}
+.mixer .soft{flex:1;padding:9px 6px;font-size:14px}
+.mixer .note{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.volume{display:grid;grid-template-columns:4.3em minmax(0,1fr) 3.1em;gap:10px;align-items:center;font-size:14px;color:var(--muted)}
+.volume input{min-width:0;width:100%;margin:0;height:44px;accent-color:var(--hot);cursor:pointer}
+.volume output{text-align:right;font-variant-numeric:tabular-nums;color:var(--cool)}
+.rankbanner{margin:0 0 6px;padding:14px;border-radius:9px;background:#03101bbe;border:1px solid var(--line)}
+.inside .metric{font-size:15px;padding:10px 0;line-height:1.35}
+.inside .metric strong{font-variant-numeric:tabular-nums}
+.languages{margin-top:14px}
+.languages .metric{display:grid;gap:4px;padding:12px;background:#ffffff07;border:1px solid var(--line);border-radius:8px}
+.rankHelp summary{color:var(--cool);font-size:14px;padding:14px 0}
+.inside progress{height:6px;border-radius:5px;overflow:hidden}
+.inside .row+.soft{margin-top:14px}
+@media(max-width:500px){
+  .inside .setting:has(select){align-items:stretch;flex-direction:column;gap:6px;padding:10px 0;border:0}
+  .inside select{width:100%}
+  dialog .inside{padding-block:14px 16px}
+  dialog .modalhead{padding-block:9px}
+  .section{font-size:14px}
+  .interests button{padding:9px 7px;font-size:14px}
+  .actionsEnd .primary{min-width:104px;padding-inline:12px;gap:8px}
+  .actionsEnd span{font-size:12px}
+  .inside h3{margin-top:12px}
+}
+@media(max-width:389px){
+  header nav .rank{padding:0}
+  .actionsEnd span .icon{display:none}
+  .interests button{gap:5px;font-size:13px}
+  .section{font-size:13px}
+}
+@media(max-height:480px){
+  dialog .modalhead{padding-block:5px}
+  dialog{max-height:95svh}
+}
+@media(forced-colors:active){
+  .inside input[type=checkbox]{appearance:auto}
+  .inside input[type=checkbox]:before{display:none}
+}
+html:has(dialog[open]){overflow:hidden}
+@media(max-width:389px){
+  header nav .rank .icon{display:block}
+  header nav .rank b,header nav .locale .icon{display:none}
+  header .brand{font-size:18px;letter-spacing:0}
+  header .brand .logo{width:17px;margin-right:3px}
+  header nav,header nav:has(#music){gap:2px}
+  header nav .rank,header nav .locale{width:44px;min-width:44px;padding:0}
+  header nav .rank{border-color:transparent;background:transparent}
+}
+@media(max-width:335px){
+  header .brand .logo{display:none}
+}
+@media(max-width:500px) and (max-height:720px){
+  dialog .inside{padding-block:8px 12px}
+  .inside .setting:has(select){padding:5px 0;gap:3px}
+  .inside .note{font-size:13px;margin:6px 0}
+  .inside h3{margin:8px 0}
+  .interests{gap:6px}
+  .actionsEnd{padding-top:10px;margin-top:10px}
+  dialog .modalhead{padding-block:6px}
+  .sections{margin-bottom:4px}
 }
 </style></head>
 <body><div id="world" aria-hidden="true"><div id="portrait"><img id="art" alt=""><div id="rig" hidden>
@@ -1876,7 +1977,7 @@ function createGameAudio(voice                , portrait                        
 }
 
                                
-                                                       
+                                                                       
 const $=(id       )=>document.getElementById(id) 
 const root=document.querySelector('main') 
 const header=document.querySelector('header') 
@@ -1926,7 +2027,7 @@ function hud(){
   const rank=mastery().rank
   document.documentElement.lang=player.ui?'en':'es'
   header.innerHTML=btn('home','<svg class="logo" viewBox="0 0 36 32" aria-hidden="true"><path d="M0 2h35l-6 8H6zm9 12h17l-6 8h-5zm8 11h8l-4 6z"/></svg>FLUENT<em>XP</em>','brand',tr('Inicio','Home'))+
-  '<nav>'+btn('stats',icon('shield')+'<span>'+bi(ranks[rank])+'</span><b>'+player.xp+' XP</b>','rank',tr('Mi progreso','My progress'))+
+  '<nav aria-label="'+tr('Controles del juego','Game controls')+'">'+btn('stats',icon('shield')+'<span>'+bi(ranks[rank])+'</span><b>'+player.xp+' XP</b>','rank',tr('Mi progreso','My progress'))+
   theme.button()+btn('lang',icon('globe')+(player.ui?'EN':'ES'),'locale',tr('Cambiar interfaz a inglés','Switch interface to Spanish'))+
   tool('settings','gear',tr('Ajustes','Settings'))+'</nav>'
 }
@@ -2684,14 +2785,14 @@ function audioSettings(){
     '<label class="setting">'+label+'<input type="checkbox" data-pref="'+key+'" '+(player[key]?'checked':'')+'></label>'
   const level = (key                                      ,label       ) =>
     `<label class="volume">${label}<input type="range" min="0" max="100" step="1" value="${player[key]}" data-level="${key}" aria-label="${label}"><output id="${key}">${player[key]}%</output></label>`
-  return '<details class="mixer"><summary>'+icon('sound')+tr('Sonido y voces','Sound & voices')+'</summary>'+
+  return '<div class="mixer">'+
     option('voice',tr('Voz automática','Auto-play dialogue'))+
     level('voiceLevel',tr('Voz','Voice'))+
     '<div class="row">'+btn('sample:en',icon('play')+'English','soft',tr('Probar voz en inglés','Test English voice'))+
     btn('sample:nl',icon('play')+'Nederlands','soft',tr('Probar voz en neerlandés','Test Dutch voice'))+'</div>'+
     '<p id="voiceStatus" class="note" role="status">'+tr('Si falta una voz local, el inglés tiene audio de respaldo.','English includes backup audio if a local voice is missing.')+'</p>'+
     option('fx',tr('Efectos de sonido','Sound effects'))+level('fxLevel',tr('Efectos','Effects'))+
-    option('menuMusic',tr('Música del menú','Menu music'))+level('ambientLevel',tr('Música','Music'))+'</details>'
+    option('menuMusic',tr('Música del menú','Menu music'))+level('ambientLevel',tr('Música','Music'))+'</div>'
 }
 
 function sampleVoice(lang               ){
@@ -2784,17 +2885,28 @@ function explain(){
 function pickList(label       ,key       ,values         ){
   return `<label class="setting">${label}<select data-pref="${key}">${values.map((v,i)=>'<option value="'+i+'" '+((player       )[key]===i?'selected':'')+'>'+v+'</option>').join('')}</select></label>`
 }
+let preferencePage=0
 function settings(){
-  return pickList(tr('Interfaz','Interface'),'ui',['Español','English'])+
-    pickList(tr('Práctica sugerida','Recommended practice'),'language',[tr('Ambos · prioridad inglés','Both · English first'),'English','Nederlands'])+
+  const names=[tr('Práctica','Practice'),tr('Sonido','Sound'),tr('Pantalla','Display')]
+  const interests=topics.map((topic,i)=>btn('like:'+i,
+    icon('check')+bi(topic),'pill',bi(topic),!!player.likes[i])).join('')
+  const practice=pickList(tr('Idioma de práctica','Practice language'),'language',[tr('Ambos · inglés primero','Both · English first'),'English','Nederlands'])+
     pickList(tr('Objetivo','Goal'),'focus',[tr('Equilibrado','Balanced'),tr('Equipo técnico','Tech team'),tr('Entrevista','Interview'),tr('Viajes y hotel','Travel & hotel')])+
-    pickList(tr('Sesión','Session'),'length',[tr('Automática','Automatic'),tr('Corta · 1 min','Quick · 1 min'),tr('Priorizar historias · 3–5 min','Prefer stories · 3–5 min')])+
-    '<p class="micro">'+tr('Mis intereses','My interests')+'</p><div class="row">'+topics.map((t,i)=>btn('like:'+i,(player.likes[i]?'✓ ':'')+bi(t),player.likes[i]?'pill active':'pill')).join('')+'</div>'+
-    audioSettings()+
-    '<label class="setting">'+tr('Fonética aproximada','Spanish phonetics')+'<input type="checkbox" data-pref="phon" '+(player.phon?'checked':'')+'></label>'+
-    pickList(tr('Gráficos','Graphics'),'quality',[tr('Automáticos','Auto'),tr('Ahorro','Eco'),tr('Altos','High')])+
-    '<p class="note">'+tr('Solo se guarda el progreso y tus preferencias en este navegador. Sin micrófono ni envío de respuestas. Usa datos ficticios.','Only progress and preferences are saved in this browser. No microphone or answer uploads. Use fictional details.')+'</p>'+
-    '<div class="row">'+primary('close',tr('Listo','Done'))+btn('reset',tr('Borrar progreso','Reset progress'),'link')+'</div>'
+    pickList(tr('Duración','Length'),'length',[tr('Automática','Automatic'),tr('Reto · 1 min','Challenge · 1 min'),tr('Historia · 3–5 min','Story · 3–5 min')])+
+    '<h3>'+tr('Mis intereses','My interests')+'</h3><div class="interests">'+interests+'</div>'+
+    '<p class="note">'+tr('Personaliza tu práctica libre.','Tailor your free play suggestions.')+'</p>'
+  const display=pickList(tr('Idioma de la interfaz','Interface language'),'ui',['Español','English'])+
+    pickList(tr('Gráficos','Graphics'),'quality',[tr('Automáticos','Auto'),tr('Ahorro de energía','Power saving'),tr('Altos','High')])+
+    '<label class="setting">'+tr('Guía de pronunciación','Pronunciation guide')+'<input type="checkbox" data-pref="phon" '+(player.phon?'checked':'')+'></label>'+
+    '<p class="note">'+tr('Muestra una pronunciación aproximada para hispanohablantes.','Show an approximate pronunciation guide for Spanish speakers.')+'</p>'+
+    '<h3>'+tr('Datos locales','Local data')+'</h3><p class="note">'+tr('Tu progreso se guarda en este navegador. El juego no usa el micrófono ni envía tus respuestas.','Progress stays in this browser. The game never uses your microphone or sends your answers.')+'</p>'+
+    btn('reset',tr('Borrar progreso','Reset progress'),'link danger')
+  return '<div class="sections" role="group" aria-label="'+tr('Secciones de ajustes','Settings sections')+'">'+
+    names.map((name,i)=>btn('section:'+i,name,'section','',preferencePage===i)).join('')+'</div>'+
+    [practice,audioSettings(),display].map((content,i)=>
+      '<section aria-label="'+names[i]+'"'+(preferencePage===i?'':' hidden')+'>'+content+'</section>').join('')+
+    '<div class="actionsEnd"><span>'+ (localOK?icon('check')+tr('Guardado automático','Auto-save on'):tr('Solo esta sesión','Session only'))+
+    '</span>'+primary('close',tr('Listo','Done'))+'</div>'
 }
 function report(){
   const {free,retained,rank}=mastery()
@@ -2804,16 +2916,17 @@ function report(){
   const byLanguage=['en','nl'].map(lang=>{
     const set=keys.filter(k=>goalLang(k)===lang)
     const count=set.filter(k=>player.cards[k].retained).length
-    return row(languageName(lang)+' · '+tr('recuerdo','recall'),count+' / '+set.length)
+    return row(languageName(lang),count+' / '+set.length)
   }).join('')
   const awards=badges()
   return '<div class="rankbanner">'+icon('shield')+bi(ranks[rank])+' · '+player.xp+' XP</div>'+
-    row(tr('Intenciones sin modelo','Skills used independently'),free+'/16')+bar(free,16)+
-    row(tr('Recordadas tras 24 h','Recalled after 24 h'),retained+'/16')+bar(retained,16)+byLanguage+
-    '<p class="note">'+tr('XP por práctica. Los primeros rangos exigen 3 y 7 intenciones sin modelo. Después de las 7, recuerda 3 y luego 8 tras al menos 24 h. El rango combina ambos idiomas.','XP rewards practice. Early ranks require 3 and 7 independent skills. After 7, recall 3 and then 8 after at least 24 hours. Rank spans both languages.')+'</p>'+
-    fmt.map((v,i)=>row(v,player.stats[i].join(' / '))).join('')+
+    row(tr('Objetivos sin pistas','Skills used independently'),free+' / 16')+bar(free,16)+
+    row(tr('Objetivos recordados tras 24 h','Recalled after 24 h'),retained+' / 16')+bar(retained,16)+'<div class="languages">'+byLanguage+'</div>'+
+    '<details class="rankHelp"><summary>'+tr('Cómo subir de rango','How to rank up')+'</summary><p class="note">'+tr('Ganas XP al practicar. Cumple primero 3 y luego 7 objetivos sin pistas. Para los últimos dos rangos, recuerda 3 y luego 8 tras 24 horas o más. Cuentan ambos idiomas.','Earn XP by practicing. Use 3 and then 7 skills without hints. For the last two ranks, recall 3 and then 8 skills after at least 24 hours. Both languages count.')+'</p></details>'+
+    '<h3>'+tr('Resultados','Results')+'</h3>'+
+    fmt.map((v,i)=>row(v,player.stats[i][1]?player.stats[i].join(' / '):'—')).join('')+
     row(tr('Días activos','Active days'),String(player.visits))+
-    '<h3>'+tr('Recuerdo diferido','Delayed recall')+'</h3>'+[1,7,30].map((day,i)=>{
+    '<h3>'+tr('Lo que recuerdas','Delayed recall')+'</h3>'+[1,7,30].map((day,i)=>{
       const measured=total.filter(c=>c.checks[i])
       return row(tr('Desde el día ','From day ')+day,measured.length?measured.filter(c=>c.checks[i]===3).length+' / '+measured.length:'—')
     }).join('')+'<p class="note">'+tr('Primer reto por expresión en cada intervalo. Sin datos, no hay penalización. El rango no certifica fluidez oral.','First challenge per skill in each window. Missing observations are not failures. Rank does not certify speaking fluency.')+'</p>'+
@@ -2826,7 +2939,7 @@ function notebook(){
       const due=c.tries?c.due<=Date.now()?tr('Disponible','Due'):tr('En ','In ')+Math.ceil((c.due-Date.now())/DAY)+' d':tr('Nueva','New')
       return `<details data-key="${k}" class="entry"><summary><strong>${bi(ch.task)}</strong><small>${due}</small></summary>
       <strong lang="${goalLang(k)}">${ch.say}</strong><p>${ch.meaning[goalLang(k)==='en'?0:player.ui]}</p><p class="note">${ch.ipa||''} · ≈ ${ch.phon}<br>${bi(ch.tip)}</p>
-      <p class="note">${tr('Sin modelo','Without a model')} · ${c.free}/${c.tries} &nbsp; ${tr('Recuerdo diferido','Delayed recall')} · ${c.retained}</p>
+      <p class="note">${tr('Sin modelo','Without a model')} · ${c.free}/${c.tries} &nbsp; ${tr('Lo que recuerdas','Delayed recall')} · ${c.retained}</p>
       <div class="row">${btn('hear:'+k,icon('play')+'1×','soft')}${btn('slow:'+k,'0.75×','soft')}${btn('train:'+k,tr('Practicar','Practice'),'soft')}</div></details>`
     }).join('')
 }
@@ -2836,17 +2949,23 @@ function openPanel(which       ){
   const previous=document.activeElement                    
   const restore=previous?.dataset?.pref==='ui'?'[data-pref="ui"]':
     previous?.dataset?.do?.startsWith('like:')?'[data-do="'+previous.dataset.do+'"]':''
-  const soundOpen=modal.open && modal.querySelector?.('.mixer[open]')
+  if(which==='settings' && prior!=='settings' && prior!=='reset')preferencePage=0
+  modal.dataset.panel=which
   popup=which
   audio.stop()
   theme.sample(false)
   document.body.classList.remove('talk')
+  const mark=which==='settings'?'gear':which==='stats'?'shield':which==='book'?'book':'target'
   const title=which==='settings'?tr('Ajustes','Settings'):which==='stats'?tr('Mi progreso','My progress'):which==='book'?tr('Frases clave','Key phrases'):which==='reset'?tr('¿Borrar todo?','Reset everything?'):bi(job.why)
-  const body=which==='settings'?settings():which==='stats'?report():which==='book'?notebook():which==='reset'?'<p>'+tr('Se perderán las partidas y los repasos de esta temporada en este navegador.','All progress and reviews for this season in this browser will be lost.')+'</p>'+btn('erase',tr('Sí, borrar','Yes, reset'),'soft')+btn('close',tr('Cancelar','Cancel')):explain()
-  modal.innerHTML='<div class="modalhead"><h2 id="modalTitle">'+title+'</h2>'+tool('close','close',tr('Cerrar','Close'))+'</div><div class="inside">'+body+'</div>'
-  if(!modal.open) modal.showModal()
+  const reset='<p>'+tr('Se borrarán tus partidas, XP, repasos y preferencias de este navegador. Esta acción es permanente.','All saves, XP, reviews and preferences in this browser will be permanently removed.')+'</p>'+
+    '<div class="row">'+primary('settings',tr('Cancelar','Cancel'))+btn('erase',tr('Sí, borrar','Reset everything'),'soft danger')+'</div>'
+  const body=which==='settings'?settings():which==='stats'?report():which==='book'?notebook():which==='reset'?reset:explain()
+  modal.innerHTML='<div class="modalhead"><h2 id="modalTitle">'+icon(mark)+title+'</h2>'+tool('close','close',tr('Cerrar','Close'))+'</div><div class="inside">'+body+'</div>'
+  if(!modal.open){
+    modal.showModal()
+    modal.scrollTop=0
+  }
   else {
-    if(prior===which && soundOpen)modal.querySelector?.('.mixer')?.setAttribute('open','')
     if(prior!==which)modal.scrollTop=0
     modal.querySelector?.             (prior===which && restore?restore:'.modalhead button')?.focus()
   }
@@ -3287,7 +3406,9 @@ function refresh(){
   } else victory()
 }
 function closePanel(){
+  const restore=popup==='settings'?'settings':popup==='stats'?'stats':''
   if(modal.open) modal.close()
+  if(restore)document.querySelector                   ('header [data-do="'+restore+'"]')?.focus({preventScroll:true})
   popup=''
   audio.stop()
   theme.sample(false)
@@ -3369,6 +3490,15 @@ function act(code       ){
   const [action,arg]=code.split(':')
   const n=Number(arg)
   if(['settings','why','stats','book','reset'].includes(action))return openPanel(action)
+  if(action==='section' && popup==='settings' && n!==preferencePage){
+    preferencePage=n
+    audio.stop()
+    theme.sample(false)
+    modal.querySelectorAll                   ('.section').forEach((button,i)=>button.setAttribute('aria-pressed',String(i===n)))
+    modal.querySelectorAll             ('.inside>section').forEach((section,i)=>section.hidden=i!==n)
+    modal.scrollTop=0
+    return
+  }
   if(action==='music')return theme.toggle()
   if(action==='close')return closePanel()
   if(action==='restartStory' && screen==='story' && storyClosed()){

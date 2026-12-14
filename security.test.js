@@ -51,7 +51,7 @@ test('Ilustraciones y tipografía idénticas a sus originales, con sus licencias
 
 test('El HTML corresponde a las fuentes y no requiere servicios ni bibliotecas externas', () => {
   assert.ok(js.includes(source) && js.includes(text('matcher.js')), 'Reconstruye el HTML con node build.mjs')
-  const styles = ['style', 'play', 'responsive', 'story'].map(n => text(n + '.css')).join('\n')
+  const styles = ['style', 'play', 'responsive', 'story', 'menu'].map(n => text(n + '.css')).join('\n')
   assert.ok(css === styles.replace('FONT_DATA', read('title.woff').toString('base64')))
   const external = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|getUserMedia|MediaRecorder|eval|import|require)\s*\(|\b(?:indexedDB|sessionStorage|document\.cookie)\b/
   assert.equal(js.match(external)?.[0], undefined)
@@ -99,7 +99,7 @@ function session(raw = null, deny = false, holdVoice = false) {
   const scope = { navigator:{hardwareConcurrency:4}, document, window, localStorage, SpeechSynthesisUtterance, setTimeout: noop, clearTimeout: noop, cancelAnimationFrame: noop, artFiles: [], clips:{} }
   scope.setTimeout = (fn, delay) => { if (delay === 200) fn() }
   const api = runInNewContext(text('matcher.js') + '\n' + source +
-    '\n;({ player, storageKey, localOK, restore, blank, observe, recommend, act, save, begin, jobProbe, missions, chunks, chapterIndex, storyText, currentStep:()=>step })', scope)
+    '\n;({ player, storageKey, localOK, restore, blank, observe, recommend, act, save, begin, jobProbe, missions, chunks, settings, report, chapterIndex, storyText, currentStep:()=>step })', scope)
   return { ...api, get, events, writes, nodes }
 }
 
@@ -329,4 +329,21 @@ test('Mara pide un archivo y una pregunta general no lo sustituye', () => {
   a.act('send')
   assert.equal(a.player.xp, 20)
   assert.equal(a.player.cards.logs.free, 0)
+})
+
+test('Ajustes agrupa controles únicos y expone preferencias en los dos idiomas', () => {
+  const { settings, report, player } = session()
+  for (const ui of [0, 1]) {
+    player.ui = ui
+    const html = settings()
+    assert.equal(html.match(/data-do="section:/g).length, 3)
+    assert.equal(html.match(/<section [^>]+ hidden>/g).length, 2)
+    assert.equal(html.match(/data-do="like:[0-9]"[^>]+aria-pressed=/g).length, 4)
+    for (const key of ['ui', 'language', 'length', 'focus', 'phon', 'quality', 'voice', 'fx', 'menuMusic']) {
+      assert.equal(html.split('data-pref="' + key + '"').length, 2, key)
+    }
+    assert.equal(html.match(/type="range"/g).length, 3)
+    assert.ok(html.includes(ui ? 'Auto-save on' : 'Guardado automático'))
+    assert.ok(report().includes(ui ? 'How to rank up' : 'Cómo subir de rango'))
+  }
 })

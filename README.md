@@ -43,7 +43,7 @@ In FluentXP, you practice workplace English **(A2)** and beginner Dutch **(A1)**
 
 **Facial animation** · Each character has separate shoulder, head, jaw, brow and eye movements. Watch for a nod after a correct reply, even on a retry. The game estimates the timing of nine mouth shapes from the text and adjusts it when the device supplies word boundaries. Set Graphics to Eco or enable reduced motion to disable it.
 
-**Music** · The original theme *Marea de las cinco* plays in the menu and pauses for practice. Tap the speaker if autoplay is blocked. Adjust levels in Settings → Sound & voices.
+**Music** · The original theme *Marea de las cinco* plays in the menu and pauses for practice. Tap the speaker if autoplay is blocked. Adjust levels in Settings → Sound.
 
 **Offline play** · [Download the ZIP](https://github.com/YhonaPeguero/FluentXP/archive/refs/heads/main.zip), extract it and open `FluentXP.html`. Progress stays in your browser. Use the same browser profile and the same URL or local file to resume. Online and offline saves are separate. English includes offline backup audio. For Dutch, install a local voice or use captions.
 
@@ -89,7 +89,7 @@ En FluentXP practicas inglés profesional **(A2)** y neerlandés básico **(A1)*
 
 **Animación facial** · Cada personaje mueve los hombros, la cabeza, la mandíbula, la ceja y los ojos por separado. Si aciertas, asiente incluso al segundo intento. El juego estima el ritmo de nueve posiciones de la boca a partir del texto y lo ajusta cuando el dispositivo indica el inicio de cada palabra. Para desactivarlo, selecciona Ahorro en Gráficos o activa la reducción de movimiento del sistema.
 
-**Música** · El tema original *Marea de las cinco* suena en el menú y se pausa al practicar. Si el navegador bloquea el inicio, toca el altavoz. Ajusta el volumen en Ajustes → Sonido y voces.
+**Música** · El tema original *Marea de las cinco* suena en el menú y se pausa al practicar. Si el navegador bloquea el inicio, toca el altavoz. Ajusta el volumen en Ajustes → Sonido.
 
 **Sin conexión** · [Descarga el ZIP](https://github.com/YhonaPeguero/FluentXP/archive/refs/heads/main.zip), extrae la carpeta y abre `FluentXP.html`. El progreso se guarda en tu navegador. Para retomar la partida, usa el mismo perfil y la misma URL o archivo local. La web y el archivo guardan partidas independientes. El inglés incluye pistas de respaldo. Para neerlandés, instala una voz local o usa subtítulos.
 

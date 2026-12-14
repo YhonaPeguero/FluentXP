@@ -122,12 +122,3 @@ summary{cursor:pointer;padding:9px 0}
 .entry strong{font-size:21px}
 .entry small{color:var(--cool);float:right;margin:5px 0 0 8px}
 #notice:not(:empty){position:fixed;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:88%;background:#132c3e;color:white;border:1px solid var(--cool);border-radius:7px;padding:10px 16px;z-index:10;font-size:15px}
-.mixer{margin:12px 0;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#04131d85}
-.mixer summary{padding:14px 0;color:var(--cool);font-weight:700;cursor:pointer}
-.mixer summary .icon{margin:0 8px;vertical-align:middle}
-.mixer .setting{border:0;padding:4px 0}
-.mixer .row{gap:6px;flex-wrap:wrap}
-.mixer .soft{flex:1;padding:9px 6px}
-.volume{display:grid;grid-template-columns:minmax(4em,auto) 1fr 3em;gap:8px;align-items:center;font-size:14px;color:var(--muted);padding-bottom:10px}
-.volume input{min-width:0;width:100%;height:38px;accent-color:var(--hot);cursor:pointer}
-.volume output{text-align:right;font-variant-numeric:tabular-nums}
