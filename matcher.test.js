@@ -7,10 +7,10 @@ vm.runInContext(fs.readFileSync(__dirname + '/matcher.js', 'utf8'), context)
 const { judge } = context
 let count = 0
 
-function cases(goal, yes, no) {
+function cases(goal, yes, no, context) {
   for (const [items, expected] of [[yes, true], [no, false]]) {
     for (const text of items) {
-      assert.equal(judge(text, goal), expected, goal + ' → ' + String(text).slice(0, 100))
+      assert.equal(judge(text, goal, context), expected, goal + ' → ' + String(text).slice(0, 100))
       count++
     }
   }
@@ -197,4 +197,48 @@ cases('plan', ['I will update the server.'], [
 ])
 cases('nameNL', ['Op naam van Sam.', 'De reservering staat op naam van Sofie.'], ['Op naam van mijn zus.'])
 cases('blocker', [], ['I need to test the server.', 'I need to fix the database.'])
+cases('role', ['I’m a full‑stack developer.', 'I’m a front‐end developer.', 'I’m a back‑end engineer.'], [])
+cases('nameNL', ['Sam.', 'Sam!'], ['Ik ben ziek.', 'Ik ben boos.', 'Samengevat.'])
+cases('bookNL', ['Ik heb gisteren een kamer gereserveerd.'], ['Ik heb gisteren geen kamer gereserveerd.'])
+cases('investigate', ['I’ll debug the checkout issue.'], ["I'll check it. Actually, I won't.", 'I will debug the weather.'])
+cases('update', ['You’ll hear from me before lunch.'], ["I'll update you by noon but I won't."])
+cases('past', ['I pushed the hotfix to staging.'], ['I pushed the door.'])
+cases('apology', ['Sorry for taking so long.'], ['Sorry about your dog.', 'Sorry, I am not sorry for the wait.'])
+cases('impact', [
+  'My changes cut loading times in half.', 'Payment errors went down from ten to two.'
+], ['I increased errors and reduced sales.', 'I reduced uptime and increased errors.'])
+cases('impact', [
+  'Payment errors went down from ten to two.', 'I reduced payment errors from 10 to 2.',
+  'Errors fell from ten to only 2.', 'We had ten payment errors last week and only two this week.'
+], [
+  'Errors fell from two to ten.', 'I reduced payment errors.', 'Errors increased from 10 to 2.',
+  'Sales fell from ten to two.', 'I will reduce errors from ten to two.', 'Errors fell from 10 to 20.'
+], 'numbers')
+cases('blocker', [
+  'I need access to the test server.', 'I can’t get into staging.', 'My account is locked.',
+  'Could you unlock my account?', 'I need my credentials.'
+], ['The server is down.', 'I need help.', 'I need more time.', 'I have access now.', 'I need more time to get access.'], 'access')
+cases('blocker', [
+  'I need the map files.', 'I don’t have permission.', 'I need access to the test server.',
+  'I am missing the new game build.'
+], ['I need more time.', 'The server is down.', 'I need help.', 'I already have access.'], 'resource')
+// Pares de transferencia adicionales, separados de la batería de ajuste.
+const transferPairs = [
+  ['logs','Could we see the crash logs?','Please send the invoice.','logFile'],
+  ['investigate','I will check your payment.','I will not look into the charge.'],
+  ['update','I will call you at 6 pm.','I will call when I can.'],
+  ['receipt','Please email me the receipt.','I found the receipt.'],
+  ['past','I tested the new release.','We still need to test it.'],
+  ['plan','I will retest the checkout.','I finished testing the app.'],
+  ['blocker','Could you share the map files?','I need the test server.','map'],
+  ['role','I’m a back‑end developer.','I need a developer.'],
+  ['impact','The errors fell from 10 to 2.','Errors rose from 2 to 10.','numbers'],
+  ['question','What tools does the team use?','I use these tools.'],
+  ['apology','My apologies for the delay.','I am sorry about your car.'],
+  ['booking','Please show me your reservation code.','I got my booking number.'],
+  ['greetNL','Goedemiddag!','Tot morgen!'],
+  ['bookNL','Ik heb een kamer geboekt.','Ik wil een kamer boeken.'],
+  ['nameNL','Op naam van Sam, alstublieft.','Ik heet Peter.','reservation'],
+  ['repeatNL','Kunt u het herhalen?','Ik herhaal het.']]
+for (const [goal, yes, no, context] of transferPairs) cases(goal, [yes], [no], context)
 console.log(count + ' comprobaciones superadas')

@@ -49,7 +49,7 @@ body[data-mode=play] .caller:after{content:"";position:absolute;inset:0;pointer-
   body[data-mode=story] #world{position:absolute;height:var(--scene)}
   body[data-mode=story] #world>*,
   body[data-mode=story] #world:after{position:absolute;height:100%}
-  body[data-mode=story] #art{object-position:84% 28%}
+  body[data-mode=story] #portrait{object-position:84% 28%}
   body[data-mode=story] #world:after{background:linear-gradient(#02111da6,transparent 30%,#06111c28 51%,#06111c 96%)}
   .story{margin:0;width:100%;padding:calc(var(--scene) * .8 - 62px) 0 22px}
   .story h1{font-size:clamp(46px,13vw,72px);margin:12px 0 16px}
@@ -80,6 +80,6 @@ body[data-mode=play] #light:after{
   100%{transform:translateY(860%);opacity:0}
 }
 @media(max-width:720px){
-  body[data-mode=play] #world:before{inset:0 0 68%}
-  body[data-mode=play] #light:after{height:3.5%;width:100%}
+  body[data-mode=play] #world:before{inset:0 0 12%}
+  body[data-mode=play] #light:after{height:8%;width:100%}
 }

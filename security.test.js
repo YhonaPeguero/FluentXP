@@ -10,7 +10,7 @@ const text = name => read(name).toString('utf8')
 const html = text('FluentXP.html')
 const js = html.match(/<script>([\s\S]*?)<\/script>/)[1]
 const css = html.match(/<style>([\s\S]*?)<\/style>/)[1]
-const modules = ['campaign', 'transfer', 'adaptive', 'storage', 'sound', 'view', 'dashboard', 'story', 'play', 'app']
+const modules = ['campaign', 'transfer', 'adaptive', 'storage', 'sound', 'view', 'rig', 'gaze', 'portrait', 'articulation', 'expression', 'music', 'mixer', 'dashboard', 'story', 'play', 'app']
 const source = modules.map(name => stripTypeScriptTypes(text(name + '.ts'))).join('\n')
 
 test('CSP restrictiva antes de los recursos y hashes del contenido publicado', () => {
@@ -21,7 +21,7 @@ test('CSP restrictiva antes de los recursos y hashes del contenido publicado', (
   for (const name of ['default-src', 'base-uri', 'form-action', 'connect-src', 'object-src']) {
     assert.deepEqual(directive(name), [["'none'"]])
   }
-  for (const name of ['img-src', 'font-src']) assert.deepEqual(directive(name), [['data:']])
+  for (const name of ['img-src', 'font-src', 'media-src']) assert.deepEqual(directive(name), [['data:']])
   for (const [tag, body] of [['script', js], ['style', css]]) {
     assert.equal(html.match(new RegExp('<' + tag + '\\b', 'gi')).length, 1)
     const hash = createHash('sha256').update(body).digest('base64')
@@ -68,7 +68,7 @@ test('El HTML corresponde a las fuentes y no requiere servicios ni bibliotecas e
 })
 
 // DOM mínimo y almacenamiento aislado. Se ejecutan los módulos reales sin tocar el perfil del navegador.
-function session(raw = null, deny = false) {
+function session(raw = null, deny = false, holdVoice = false) {
   const writes = [], events = {}, nodes = new Map()
   const noop = () => {}
   const get = id => {
@@ -85,18 +85,19 @@ function session(raw = null, deny = false) {
   }
   const localStorage = {
     getItem() { if (deny) throw Error('Bloqueado'); return raw },
-    setItem(key, data) { if (deny) throw Error('Sin cuota'); writes.push([key, data]) }
+    setItem(key, data) { if (deny) throw Error('Sin cuota'); raw=data; writes.push([key, data]) }
   }
   const speechSynthesis = {
     getVoices: () => [{ name: 'Local', localService: true, lang: 'en-US' }],
     cancel: noop,
-    speak(line) { line.onstart(); line.onend() }
+    speak(line) { line.onstart(); if (!holdVoice) line.onend() }
   }
   const window = { addEventListener: noop, scrollTo: noop, setTimeout: noop, speechSynthesis }
   class SpeechSynthesisUtterance {
     constructor(text) { this.text = text }
   }
-  const scope = { navigator:{hardwareConcurrency:4}, document, window, localStorage, SpeechSynthesisUtterance, setTimeout: noop, clearTimeout: noop, cancelAnimationFrame: noop, artFiles: [] }
+  const scope = { navigator:{hardwareConcurrency:4}, document, window, localStorage, SpeechSynthesisUtterance, setTimeout: noop, clearTimeout: noop, cancelAnimationFrame: noop, artFiles: [], clips:{} }
+  scope.setTimeout = (fn, delay) => { if (delay === 200) fn() }
   const api = runInNewContext(text('matcher.js') + '\n' + source +
     '\n;({ player, storageKey, localOK, restore, blank, observe, recommend, act, save, begin, jobProbe, missions, chunks, chapterIndex, storyText, currentStep:()=>step })', scope)
   return { ...api, get, events, writes, nodes }
@@ -267,4 +268,65 @@ test('Las victorias anteriores y la práctica libre no adelantan ni reescriben l
   assert.equal(game.player.decisions[3], -1)
   assert.equal(game.player.wins[3], 2)
   assert.equal(game.player.xp, 260)
+})
+
+test('Música y pistas inglesas integradas sin enlaces externos',()=>{
+  assert.ok(js.includes('data:audio/mpeg;base64,'+read('marea.mp3').toString('base64')))
+  const clips=JSON.parse(text('voice-clips.json'))
+  assert.ok(js.includes(JSON.stringify(clips)))
+  const {missions,chunks}=session()
+  const expectClip=line=>assert.ok(clips[line]?.length>2000,line)
+  for(const m of missions.filter(m=>m.lang==='en'))for(const s of m.steps)expectClip(s.line)
+  for(const [k,phrase] of Object.entries(chunks))if(!k.endsWith('NL'))expectClip(phrase.say)
+})
+
+test('La primera escucha cuenta aunque se responda antes del final', () => {
+  const a = session(null, false, true)
+  a.act('answerCall')
+  a.act('promise:1')
+  a.act('option:1')
+  assert.deepEqual([...a.player.stats[0]], [1, 1])
+  assert.equal(a.player.xp, 10)
+})
+
+test('Sin voz, CC mantiene la transcripción y solo suma comprensión escrita', () => {
+  const a = session(JSON.stringify({ voice: false }))
+  a.act('answerCall')
+  a.act('promise:1')
+  a.act('cc')
+  assert.match(a.get('line').innerHTML, /checkout|checking out/)
+  a.act('option:1')
+  assert.deepEqual([...a.player.stats[4]], [1, 1])
+  assert.deepEqual([...a.player.stats[0]], [0, 0])
+})
+
+test('Un ejemplo de servidor no resuelve el mapa. El modelo contextual sí', () => {
+  const a = session()
+  a.begin(a.jobProbe('blocker', 1))
+  a.get('answer').value = 'I need access to the test server.'
+  a.act('send')
+  assert.equal(a.player.xp, 0)
+  assert.equal(a.player.cards.blocker.errors, 0)
+  a.act('help')
+  assert.match(a.get('interaction').innerHTML, /I need the map files/)
+  a.get('answer').value = 'I need the map files.'
+  a.act('send')
+  assert.equal(a.player.xp, 10)
+  assert.equal(a.player.cards.blocker.free, 0)
+})
+
+test('Mara pide un archivo y una pregunta general no lo sustituye', () => {
+  const a = session()
+  a.act('answerCall')
+  a.act('promise:1')
+  a.act('option:1')
+  a.act('next')
+  a.get('answer').value = 'What happened?'
+  a.act('send')
+  assert.equal(a.player.xp, 10)
+  assert.match(a.get('response').innerHTML, /registros/)
+  a.get('answer').value = 'Please send me the logs.'
+  a.act('send')
+  assert.equal(a.player.xp, 20)
+  assert.equal(a.player.cards.logs.free, 0)
 })

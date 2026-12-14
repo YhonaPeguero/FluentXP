@@ -4,14 +4,14 @@ const DAY = 86400000
 const keys = Object.keys(chunks)
 const validKey = (k: unknown): k is string => typeof k === 'string' && keys.includes(k)
 const clip = (x:number, lo:number, hi:number) => Math.min(hi, Math.max(lo, x))
-const initCard = () => ({s:0,d:5,seen:0,first:0,last:0,due:0,tries:0,free:0,errors:0,retained:0,variant:-1,grade:0,checks:[0,0,0],actual:[0,0,0]})
+const initCard = () => ({s:0,d:5,seen:0,first:0,anchor:0,last:0,due:0,tries:0,free:0,errors:0,retained:0,variant:-1,grade:0,checks:[0,0,0],actual:[0,0,0]})
 type CardData = ReturnType<typeof initCard>
 const recall = (card:CardData,now:number) => card.s ? 1/(1+Math.max(0,now-card.last)/DAY/(9*card.s)) : 0
 function observe(card:CardData, grade:number, now:number, variant=-1) {
   // 1 reparación, 2 modelo o reconstrucción, 3 producción libre. No interpretar práctica masiva como retención.
   const fresh = card.tries===0
-  const delay = (now-card.last)/DAY
-  const spaced = !fresh && delay>=1
+  // Una respuesta libre anticipada no desplaza el control. La ayuda sí reinicia el plazo.
+  const spaced = !fresh && now-card.anchor>=DAY
   const r = recall(card,now)
   card.tries++
   if (grade===1) card.errors++
@@ -39,10 +39,14 @@ function observe(card:CardData, grade:number, now:number, variant=-1) {
     }
   } else {
     card.last=Math.max(card.last,now)
-    card.due=grade<3?card.last+DAY:Math.max(card.due,card.last+DAY)
+    if(grade<3){
+      card.anchor=card.last
+      card.due=card.last+DAY
+    }
     card.grade=Math.min(grade,card.grade)
     return
   }
+  card.anchor=now
   card.last=now
   card.grade=grade
   const interval=grade<3 || fresh ? 1 : clip(Math.round(card.s),1,45)
@@ -58,11 +62,12 @@ function emptyRun(){
 }
 const blank = () => ({
   story:true,promise:0,storyRuns:missions.map(()=>emptyRun()),decisions:missions.map(()=>-1),
-  ui:0,language:0,focus:0,length:0,quality:0,fx:true,ambient:false,voice:true,phon:false,
+  ui:0,language:0,focus:0,length:0,quality:0,fx:true,menuMusic:true,voice:true,phon:false,
+  fxLevel:72,ambientLevel:52,voiceLevel:100,
   likes:[1,1,0,0], affinity:[0,0,0,0],xp:0,starts:0,visits:0,lastDay:0,
   runs:missions.map(()=>emptyRun()), wins:missions.map(()=>0), best:missions.map(()=>0),
   stats:[[0,0],[0,0],[0,0],[0,0],[0,0]], cards:Object.fromEntries(keys.map(k=>[k,initCard()])) as Record<string,CardData>,
-  recent:[] as string[], reviews:0, yesterday:0, today:0, snooze:0, deferred:'', list:[] as number[]
+  recent:[] as string[], reviews:0, assistedReviews:0, yesterday:0, today:0, snooze:0, deferred:'', list:[] as number[]
 })
 type Profile = ReturnType<typeof blank>
 const homeTopics = [0,0,1,2,2]
@@ -103,15 +108,19 @@ function recommend(p:Profile, now=Date.now(), quick=false):PickJob[] {
     else if(!p.wins[i] && !p.focus) j.why=['Siguiente capítulo','Next chapter']
     add(j)
   })
+  // Si se pidió historia, solo adelantar un reto si ya toca repasarlo.
+  // Se conservan alternativas si la única misión elegible se aplazó.
+  const preferMission=p.length===2 && pool.some(j=>j.id!==p.deferred || now>=p.snooze)
   for(const k of keys) {
     const c=p.cards[k]
     const due=c.tries>0 && c.due<=now
+    if(preferMission && !due) continue
     const pick=probes[k].map((a,i)=>({i,n:interest(a.topic)-(i===c.variant?42:0)})).sort((a,b)=>b.n-a.n)[0]
     const j=jobProbe(k,pick.i)
     const difficulty=c.d/10
     const gap=1-recall(c,now)
     j.score=due?116+22*gap+10*difficulty:c.tries?14+16*gap:29
-    if(c.tries && now-c.last<DAY) j.score-=33
+    if(c.tries && now-c.anchor<DAY) j.score-=33
     if(c.tries && c.grade<3) j.score+=12
     if(focus.includes(k)) j.score+=25
     if(p.length===2) j.score-=20
@@ -119,7 +128,17 @@ function recommend(p:Profile, now=Date.now(), quick=false):PickJob[] {
       c.tries?['Otro contexto','New context']:['Explora','Discover']
     add(j)
   }
-  return pool.sort((a,b)=>b.score-a.score)
+  pool.sort((a,b)=>b.score-a.score)
+  // Después de dos repasos con apoyo, ofrecer contenido nuevo sin ocultar lo pendiente.
+  if(p.assistedReviews>=2 && pool[0]?.k && p.cards[pool[0].k].tries){
+    const available=pool.filter(j=>j.id!==p.deferred || now>=p.snooze)
+    const next=available.find(j=>!j.k && (p.runs[j.m].attempted || p.runs[j.m].step>0))
+      || available.find(j=>j.k?!p.cards[j.k].tries:!p.wins[j.m])
+      || available.filter(j=>j.k && p.cards[j.k].due<=now)
+        .sort((a,b)=>p.cards[a.k].last-p.cards[b.k].last)[0]
+    if(next) pool.unshift(...pool.splice(pool.indexOf(next),1))
+  }
+  return pool
 }
 function level(p:Profile,goals:string[]){
   const known=goals.map(k=>p.cards[k])
@@ -134,4 +153,6 @@ function finishJob(p:Profile,j:PickJob,now=Date.now()) {
   if(p.yesterday!==d){p.yesterday=d;p.today=0}
   p.today++
   if(j.k) p.reviews++
+  const c=p.cards[j.k]
+  p.assistedReviews=c && c.tries>1 && c.grade<3 && p.assistedReviews<2 ? p.assistedReviews+1 : 0
 }

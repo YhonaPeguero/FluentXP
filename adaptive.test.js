@@ -152,3 +152,71 @@ test('Finalizar retos limita el historial y conserva el conteo por jornada', () 
   finishJob(p, recommend(p, at(1), true)[0], at(1))
   assert.equal(p.today, 1)
 })
+
+test('La preferencia de historia admite repasos vencidos y respeta el botón de reto',()=>{
+  const p = blank()
+  p.length = 2
+  p.wins.fill(1)
+  p.recent = ['m0','m1','m2','m3']
+  assert.equal(recommend(p,start)[0].k,'')
+  assert.ok(recommend(p,start,true)[0].k)
+  observe(p.cards.logs,1,start)
+  assert.equal(recommend(p,start)[0].k,'')
+  assert.equal(recommend(p,at(1))[0].k,'logs')
+  p.language = 2
+  p.deferred = 'm4'
+  p.snooze = at(2)
+  assert.ok(recommend(p,at(1))[0].k)
+  assert.equal(recommend(p,at(2))[0].id,'m4')
+})
+
+test('Practicar seis minutos antes cada día no aplaza indefinidamente los controles',()=>{
+  const card = initCard()
+  const interval = DAY - 6 * 60000
+  observe(card,3,start,0)
+  observe(card,3,start+interval,1)
+  assert.equal(card.retained,0)
+  assert.equal(card.due,at(1))
+  for(let i=2;i<=32;i++) observe(card,3,start+i*interval,i%2)
+  assert.equal(card.retained,16)
+  assert.deepEqual([...card.checks],[3,3,3])
+  assert.deepEqual([...card.actual],[1,7,31])
+})
+
+test('Dos repasos guiados dan paso a otra intención del idioma elegido',()=>{
+  for(const language of [0,1,2]){
+    const p = Object.assign(blank(),{language,length:1})
+    const eligible = keys.filter(k=>!language || goalLang(k)===(language===1?'en':'nl'))
+    for(let day=0;day<90;day++){
+      const now = at(day)
+      const jobs = recommend(p,now)
+      const j = jobs[0]
+      assert(eligible.includes(j.k))
+      if(day===3){
+        assert.equal(p.cards[j.k].tries,0)
+        assert(jobs.some(x=>p.cards[x.k].tries===3))
+      }
+      observe(p.cards[j.k],2,now,j.v)
+      finishJob(p,j,now)
+    }
+    assert(eligible.every(k=>p.cards[k].tries>=2))
+    assert(keys.every(k=>p.cards[k].retained===0))
+  }
+})
+
+test('La variedad conserva la pausa, la duración y las misiones a medias',()=>{
+  const p = Object.assign(blank(),{language:1,assistedReviews:2})
+  observe(p.cards.logs,2,start,0)
+  p.deferred = 'm0'
+  p.snooze = at(2)
+  const next = recommend(p,at(1))[0]
+  assert.notEqual(next.id,'m0')
+  assert(!next.k)
+  p.runs[3].attempted = true
+  assert.equal(recommend(p,at(1))[0].id,'m3')
+  p.length = 2
+  assert.equal(recommend(p,at(1))[0].id,'m3')
+  assert(recommend(p,at(1),true)[0].k)
+  finishJob(p,next,at(1))
+  assert.equal(p.assistedReviews,0)
+})

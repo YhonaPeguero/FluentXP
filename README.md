@@ -1,7 +1,7 @@
 <div align="center">
   <img src="favicon.svg" width="64" height="64" alt="">
   <h1>FluentXP</h1>
-  <p><strong>Five chapters. Two languages. What would you say?</strong></p>
+  <p><strong>Four chapters. An optional Dutch epilogue. What would you say?</strong></p>
   <p>
     <a href="https://fluentxp.vercel.app/"><strong>Play FluentXP ↗</strong></a>
     &nbsp; · &nbsp; <a href="#english">English</a>
@@ -37,11 +37,15 @@ In FluentXP, you practice workplace English **(A2)** and beginner Dutch **(A1)**
 
 1. [Open the game](https://fluentxp.vercel.app/). Use the globe in the header to switch the interface to **EN**.
 2. Press **Answer call**. Your promise changes what Alex says later. Try listening once before turning on **CC**. Use **0.75×** to slow down the voice.
-3. Follow five chapters to one of three endings. Choose **Free play** for [mission select](docs/screenshots/home.webp) or a one-minute challenge. Practice shares your XP and reviews while keeping story decisions separate.
+3. Finish the case in four English chapters, then choose whether to play the Dutch epilogue. Choose **Free play** for [mission select](docs/screenshots/home.webp) or a one-minute challenge. Practice shares your XP and reviews while keeping story decisions separate.
 
 **Keyboard** · <kbd>1</kbd>–<kbd>3</kbd> choose an answer · <kbd>Enter</kbd> send · <kbd>Shift</kbd> + <kbd>Enter</kbd> new line · <kbd>Esc</kbd> leave the mission.
 
-**Offline play** · [Download the ZIP](https://github.com/YhonaPeguero/FluentXP/archive/refs/heads/main.zip), extract it and open `FluentXP.html`. Progress stays in your browser. Use the same browser profile and the same URL or local file to resume. Online and offline saves are separate. If your device lacks a local voice, follow the captions.
+**Facial animation** · Each character has separate shoulder, head, jaw, brow and eye movements. Watch for a nod after a correct reply, even on a retry. The game estimates the timing of nine mouth shapes from the text and adjusts it when the device supplies word boundaries. Set Graphics to Eco or enable reduced motion to disable it.
+
+**Music** · The original theme *Marea de las cinco* plays in the menu and pauses for practice. Tap the speaker if autoplay is blocked. Adjust levels in Settings → Sound & voices.
+
+**Offline play** · [Download the ZIP](https://github.com/YhonaPeguero/FluentXP/archive/refs/heads/main.zip), extract it and open `FluentXP.html`. Progress stays in your browser. Use the same browser profile and the same URL or local file to resume. Online and offline saves are separate. English includes offline backup audio. For Dutch, install a local voice or use captions.
 
 <details>
 <summary><strong>Build and test locally</strong></summary>
@@ -79,11 +83,15 @@ En FluentXP practicas inglés profesional **(A2)** y neerlandés básico **(A1)*
 
 1. [Abre el juego](https://fluentxp.vercel.app/). El botón del globo cambia el idioma de la interfaz entre **ES** y **EN**.
 2. Pulsa **Contestar**. Tu promesa cambia lo que Alex te dice después. Intenta escuchar una vez antes de activar los subtítulos con **CC**. Pulsa **0.75×** para escuchar más despacio.
-3. Recorre cinco capítulos hasta uno de tres finales. En **Práctica libre** puedes [elegir misiones](docs/screenshots/home.webp) o jugar un reto de un minuto. Compartes XP y repasos sin cambiar tus decisiones de historia.
+3. Resuelve el caso en cuatro capítulos de inglés y elige si quieres jugar el epílogo en neerlandés. En **Práctica libre** puedes [elegir misiones](docs/screenshots/home.webp) o jugar un reto de un minuto. Compartes XP y repasos sin cambiar tus decisiones de historia.
 
 **Teclado** · <kbd>1</kbd>–<kbd>3</kbd> elegir respuesta · <kbd>Enter</kbd> enviar · <kbd>Mayús</kbd> + <kbd>Enter</kbd> salto de línea · <kbd>Esc</kbd> salir de la misión.
 
-**Sin conexión** · [Descarga el ZIP](https://github.com/YhonaPeguero/FluentXP/archive/refs/heads/main.zip), extrae la carpeta y abre `FluentXP.html`. El progreso se guarda en tu navegador. Para retomar la partida, usa el mismo perfil y la misma URL o archivo local. La web y el archivo guardan partidas independientes. Si tu dispositivo no tiene una voz local compatible, usa los subtítulos.
+**Animación facial** · Cada personaje mueve los hombros, la cabeza, la mandíbula, la ceja y los ojos por separado. Si aciertas, asiente incluso al segundo intento. El juego estima el ritmo de nueve posiciones de la boca a partir del texto y lo ajusta cuando el dispositivo indica el inicio de cada palabra. Para desactivarlo, selecciona Ahorro en Gráficos o activa la reducción de movimiento del sistema.
+
+**Música** · El tema original *Marea de las cinco* suena en el menú y se pausa al practicar. Si el navegador bloquea el inicio, toca el altavoz. Ajusta el volumen en Ajustes → Sonido y voces.
+
+**Sin conexión** · [Descarga el ZIP](https://github.com/YhonaPeguero/FluentXP/archive/refs/heads/main.zip), extrae la carpeta y abre `FluentXP.html`. El progreso se guarda en tu navegador. Para retomar la partida, usa el mismo perfil y la misma URL o archivo local. La web y el archivo guardan partidas independientes. El inglés incluye pistas de respaldo. Para neerlandés, instala una voz local o usa subtítulos.
 
 <details>
 <summary><strong>Desarrollo y pruebas</strong></summary>

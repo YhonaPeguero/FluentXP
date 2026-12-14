@@ -76,7 +76,7 @@ function test(routes,keys,models){
         tap('book')
         tap('train:'+k)
         check()
-        d.getElementById('answer').value=models[k]
+        d.getElementById('answer').value=k==='blocker' && /mapa|map\b/i.test(d.querySelector('.prompt').textContent)?'I need the map files.':models[k]
         tap('send')
         tap('next')
         if(d.body.dataset.mode!=='win')throw Error('Probe missing '+k)
@@ -96,9 +96,9 @@ function test(routes,keys,models){
 const original=read('FluentXP.html')
 const script=original.split('<script>')[1].split('</script>')[0]
 const sha=s=>createHash('sha256').update(s).digest('base64')
-const isolated=script.replace('fluentxp.season1.2','qa.fluentxp.run')
-const app=original.replace(script,isolated).replace(sha(script),sha(isolated)).replaceAll('&','&amp;').replaceAll('"','&quot;')
 const args=[routes,Object.keys(probes),Object.fromEntries(Object.entries(chunks).map(([key,ch])=>[key,ch.say]))].map(a=>JSON.stringify(a)).join(',')
-for(const [w,h] of [[1440,900],[390,844],[320,640]]){
+for(const [w,h] of [[1440,900],[390,844],[320,640],[768,1024],[844,390]]){
+  const isolated=script.replace('fluentxp.season1.2','qa.fluentxp.run'+w)
+  const app=original.replace(script,isolated).replace(sha(script),sha(isolated)).replaceAll('&','&amp;').replaceAll('"','&quot;')
   writeFileSync('test-'+w+'.html',`<!doctype html><meta charset="utf-8"><title>Testing</title><p id="status"></p><iframe width="${w}" height="${h}" srcdoc="${app}"></iframe><script>window.onload=()=>{(${test.toString()})(${args})}</script>`)
 }

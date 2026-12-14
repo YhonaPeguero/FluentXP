@@ -23,7 +23,7 @@ const icons:Record<string,string>={
   pause:'M8 5v14M16 5v14',pin:'M19 10q0 4-7 12-7-8-7-12a7 7 0 1 1 14 0M14 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0'
 }
 const icon=(id:string)=>`<svg viewBox="0 0 24 24" aria-hidden="true" class="icon ${id}"><path d="${icons[id]}"/></svg>`
-const btn=(action:string,caption:string,cls='',label='')=>`<button data-do="${action}" class="${cls}"${label?' aria-label="'+label+'" title="'+label+'"':''}>${caption}</button>`
+const btn=(action:string,caption:string,cls='',label='',pressed?:boolean)=>`<button data-do="${action}" class="${cls}"${pressed===undefined?'':' aria-pressed="'+pressed+'"'}${label?' aria-label="'+label+'" title="'+label+'"':''}>${caption}</button>`
 const tool=(action:string,id:string,label:string)=>btn(action,icon(id),'tool',label)
 const primary=(action:string,caption:string)=>btn(action,caption+icon('next'),'primary')
 const bar=(now:number,total:number)=>`<progress value="${now}" max="${total}" aria-label="${tr('Avance','Progress')}">${now}/${total}</progress>`
@@ -32,7 +32,7 @@ function mastery(){
   const cards=Object.values(player.cards)
   const free=cards.filter(c=>c.free>0).length
   const retained=cards.filter(c=>c.retained>0).length
-  const rank=retained>=8?4:retained>=3?3:free>=7?2:free>=3?1:0
+  const rank=retained>=8?4:retained>=3 && free>=7?3:free>=7?2:free>=3?1:0
   return {free,retained,rank}
 }
 function badges():Bi[]{
@@ -50,7 +50,7 @@ function hud(){
   document.documentElement.lang=player.ui?'en':'es'
   header.innerHTML=btn('home','<svg class="logo" viewBox="0 0 36 32" aria-hidden="true"><path d="M0 2h35l-6 8H6zm9 12h17l-6 8h-5zm8 11h8l-4 6z"/></svg>FLUENT<em>XP</em>','brand',tr('Inicio','Home'))+
   '<nav>'+btn('stats',icon('shield')+'<span>'+bi(ranks[rank])+'</span><b>'+player.xp+' XP</b>','rank',tr('Mi progreso','My progress'))+
-  btn('lang',icon('globe')+(player.ui?'EN':'ES'),'locale',tr('Cambiar interfaz a inglés','Switch interface to Spanish'))+
+  theme.button()+btn('lang',icon('globe')+(player.ui?'EN':'ES'),'locale',tr('Cambiar interfaz a inglés','Switch interface to Spanish'))+
   tool('settings','gear',tr('Ajustes','Settings'))+'</nav>'
 }
 let noticeTimer=0
@@ -66,6 +66,7 @@ function effects(){
   const auto=player.quality===0
   const low=player.quality===1 || (auto && (navigator.hardwareConcurrency<=4 || !!(navigator as any).connection?.saveData))
   document.body.classList.toggle('low',low)
+  face?.layout()
   if(!ctx)return
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
   ctx.clearRect(0,0,c.width,c.height)
@@ -91,15 +92,15 @@ function effects(){
   frameID=requestAnimationFrame(draw)
 }
 function backdrop(n:number){
-  if(n===artIndex)return
+  if(n===artIndex)return face?.layout()
   artIndex=n
   document.body.dataset.art=String(n)
   const image=$('art') as HTMLImageElement
   image.src=artFiles[n]
-  image.classList.remove('reveal')
-  void image.offsetWidth
-  image.classList.add('reveal')
-  audio.scene(n)
+  const portrait=$('portrait')
+  portrait.classList.remove('reveal')
+  void portrait.offsetWidth
+  portrait.classList.add('reveal')
   effects()
 }
 function page(html:string,cls:string,n:number){
@@ -109,6 +110,7 @@ function page(html:string,cls:string,n:number){
   backdrop(n)
   root.innerHTML=html
   hud()
+  theme.sync()
   root.focus({preventScroll:true})
   window.scrollTo(0,0)
 }

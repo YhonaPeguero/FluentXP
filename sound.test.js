@@ -18,8 +18,15 @@ function tick() {
 }
 let voices = []
 const utterances = []
+const waitForVoice = new Set()
 scope.speechSynthesis = {
   getVoices: () => voices,
+  addEventListener(name,fn) {
+    if (name==='voiceschanged') waitForVoice.add(fn)
+  },
+  removeEventListener(name,fn) {
+    if (name==='voiceschanged') waitForVoice.delete(fn)
+  },
   speak: u => utterances.push(u),
   cancel: () => {}
 }
@@ -28,18 +35,32 @@ class Curve {
   setTargetAtTime(value) {this.value = value}
   exponentialRampToValueAtTime(value) {this.value = value}
 }
-let count = 0
+let count = 0, resumed = 0, closed = 0
+let context
+let failOscillator = false
 const nodes = []
 const gains = []
 const chain = {connect(node) {return node}}
 class AudioMock {
   constructor() {
+    context = this
     this.currentTime = 0
     this.state = 'running'
     this.destination = {}
     count++
   }
+  close() {
+    closed++
+    this.state = 'closed'
+    return Promise.resolve()
+  }
+  resume() {
+    resumed++
+    this.state = 'running'
+    return Promise.resolve()
+  }
   createOscillator() {
+    if (failOscillator) throw Error('Web Audio bloqueado')
     const node = { ...chain, frequency:new Curve(), start(){}, stop(){this.stopped=true} }
     nodes.push(node)
     return node
@@ -50,7 +71,14 @@ class AudioMock {
     return node
   }
 }
-const audio = vm.runInNewContext(source+'\naudio', {
+const movement = []
+const actor = {
+  say: (text,slow) => movement.push([text,slow]),
+  boundary: index => movement.push(index),
+  stop: () => movement.push('stop')
+}
+const audio = vm.runInNewContext(source+'\ncreateGameAudio(deviceSpeech(), () => actor)', {
+  actor,
   window: scope, document: scope, AudioContext: AudioMock,
   setTimeout(fn) {timers.set(++id,fn);return id},
   clearTimeout(id) {timers.delete(id)},
@@ -63,16 +91,33 @@ say()
 for (let i=0;i<10;i++) tick()
 assert.deepEqual(history,['loading','unavailable'])
 assert.equal(utterances.length,0)
+assert.equal(waitForVoice.size,0)
+say()
+assert.equal(waitForVoice.size,1)
+const oldRequest = [...waitForVoice][0]
+audio.stop()
+assert.equal(waitForVoice.size,0)
+assert.equal(timers.size,0)
 say()
 tick()
 voices.push({name:'David',lang:'en-US',localService:true},{name:'Zira',lang:'en_US',localService:true})
-tick()
+oldRequest()
+assert.equal(utterances.length,0)
+const ready = [...waitForVoice][0]
+ready()
+ready()
+assert.equal(waitForVoice.size,0)
+assert.equal(timers.size,1)
 assert.equal(utterances.length,1)
 const first = utterances[0]
 assert.equal(first.voice.name,'Zira')
 assert.equal(first.rate,1)
 first.onstart()
+assert.deepEqual(movement.at(-1),['Hello',false])
+first.onboundary({name:'word',charIndex:0})
+assert.equal(movement.at(-1),0)
 first.onend()
+assert.equal(movement.at(-1),'stop')
 assert.equal(history.at(-1),'ended')
 assert.equal(timers.size,0)
 say('en',1,true)
@@ -81,7 +126,11 @@ assert.equal(second.rate,0.75)
 assert.equal(second.voice.name,'David')
 const late = second.onend
 second.onstart()
+assert.deepEqual(movement.at(-1),['Hello',true])
+const stale = second.onboundary
 audio.stop()
+stale({name:'word',charIndex:4})
+assert.equal(movement.at(-1),'stop')
 late()
 assert.equal(history.at(-1),'playing')
 assert.equal(timers.size,0)
@@ -97,45 +146,63 @@ assert.equal(history.at(-1),'unavailable')
 say()
 utterances.at(-1).onerror()
 assert.equal(history.at(-1),'unavailable')
-audio.set(false,false)
-audio.scene(0)
+audio.set(false)
 audio.unlock()
 audio.fx('rank')
 assert.equal(count,0)
-audio.set(true,true)
+audio.set(true)
 audio.unlock()
 audio.unlock()
 assert.equal(count,1)
-assert.equal(nodes.length,4)
-audio.scene(0)
-assert.equal(nodes.length,4)
-audio.scene(2)
-assert.equal(nodes.length,8)
-assert(nodes.slice(0,4).every(n=>n.stopped))
-const baseline = gains[1].gain.value
+const originalFx = gains[0].gain.value
 say()
-assert(gains[1].gain.value < baseline)
+assert(gains[0].gain.value < originalFx)
+utterances.at(-1).onstart()
+utterances.at(-1).onend()
+assert.equal(gains[0].gain.value,originalFx)
+say()
 scope.hidden = true
 events.visibilitychange()
-assert(nodes.every(n=>n.stopped))
 assert.equal(history.at(-1),'unavailable')
 assert.equal(gains[0].gain.value,0)
 audio.fx('win')
-assert.equal(nodes.length,8)
-scope.hidden = false
+assert.equal(nodes.length,0)
+scope.hidden=false
 events.visibilitychange()
-assert.equal(nodes.length,12)
-audio.scene(-1)
-assert(nodes.every(n=>n.stopped))
 audio.fx('win')
-assert.equal(nodes.length,17)
+assert.equal(nodes.length,5)
 assert(nodes.every(n=>n.stopped))
-audio.volume(-5,2,0.4)
+audio.volume(-5,0.4)
 assert.equal(gains[0].gain.value,0)
-assert.equal(gains[1].gain.value,1)
 say()
 assert.equal(utterances.at(-1).volume,0.4)
 events.pagehide()
 assert.equal(timers.size,0)
+context.state='interrupted'
+events.pageshow()
+assert.equal(resumed,1)
+const beforeHide=nodes.length
+// Una avería de efectos no debe cortar la voz ni impedir el siguiente gesto.
+audio.set(true)
+say()
+failOscillator = true
+audio.fx('good')
+assert.equal(closed,1)
+utterances.at(-1).onstart()
+utterances.at(-1).onend()
+assert.equal(history.at(-1),'ended')
+failOscillator = false
+audio.fx('tap')
+assert.equal(count,2)
+assert.equal(nodes.length,beforeHide+1)
+failOscillator = true
+audio.fx('bad')
+assert.equal(closed,2)
+failOscillator = false
+audio.unlock()
+assert.equal(count,3)
+assert.equal(nodes.length,beforeHide+1)
+events.pagehide()
+assert(nodes.every(n=>n.stopped))
 assert.doesNotMatch(source,/fetch\(|XMLHttpRequest|WebSocket|getUserMedia|sendBeacon/)
 console.log('Audio OK · selección local, idiomas, retraso, errores, cancelación, visibilidad y mezcla simulados')

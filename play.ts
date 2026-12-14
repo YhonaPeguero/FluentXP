@@ -7,6 +7,14 @@ let pausedVoice=false
 let speech:SpeechState='ended', showingModel=false, mutedVoice=false
 const goals=()=>step.goals||[]
 const remaining=()=>goals().filter(k=>!run.done.includes(k))
+const exampleFor=(k:string)=>job.k==='blocker' && job.v===1?mapExample:chunks[k]
+function contextFor(k:string){
+  if(k==='logs')return 'logFile'
+  if(k==='blocker' && job.k)return job.v===1?'map':'access'
+  if(!job.k && k==='impact' && job.m===2)return 'numbers'
+  if(k==='nameNL' && (!job.k || job.v===0))return 'reservation'
+}
+let textShown=false
 const speaker=()=>step.art===undefined?mission.art:step.art
 const target=(a:Bi)=>a[mission.lang==='en'?0:player.ui]
 function begin(next:PickJob){
@@ -44,26 +52,35 @@ function activate(){
   if(listening && run.attempted) run.assisted=true
   run.attempted=true
   run.heard=false
-  mutedVoice=!player.voice
-  subtitles=mutedVoice
+  mutedVoice=!autoVoice()
+  subtitles=textShown=mutedVoice
   phonetics=player.phon
   if(listening&&phonetics)run.assisted=true
   save()
   drawTurn()
-  if(player.voice) speakLine(false)
+  if(autoVoice()) speakLine(false)
+  else face?.say(step.line)
 }
 function speakLine(slow:boolean,model=false,again=false){
   const key=remaining()[0]||goals()[0]
   if(model&&!key)return
+  if(!player.voiceLevel){
+    subtitles=mutedVoice=true
+    updateLine()
+    return toast(tr('Sube la voz en Ajustes.','Raise the voice volume in Settings.'))
+  }
   if(!model && step.kind==='listen' && (again||slow))run.assisted=true
   if(slow) run.assisted=true
   showingModel=model
   save()
-  audio.speak(model?chunks[key].say:step.line,mission.lang,speaker(),slow,status=>{
+  audio.speak(model?exampleFor(key).say:step.line,mission.lang,speaker(),slow,status=>{
     if(screen!=='play')return
     speech=status
     document.body.classList.toggle('talk',status==='playing')
-    if(status==='ended' && !slow && !model){run.heard=true;save()}
+    if(status==='playing' && !model){
+      mutedVoice=false
+      run.heard=true
+    }
     if(status==='unavailable'){
       mutedVoice=true
       subtitles=true
@@ -74,7 +91,9 @@ function speakLine(slow:boolean,model=false,again=false){
   })
 }
 function lineText(){
-  const warning=mutedVoice?(player.voice?tr('Sin voz local disponible. Sigue con el texto.','No local voice available. Continue with text.'):tr('Voz desactivada','Voice off')):''
+  const warning=!mutedVoice?'':!player.voiceLevel?tr('Voz silenciada','Voice muted'):
+    speech==='unavailable'?tr('Audio interrumpido o sin voz local. Pulsa 1× para reintentar.','Audio interrupted or no local voice. Press 1× to retry.'):
+    !player.voice?tr('Voz automática desactivada','Auto-play off'):''
   return (subtitles?'<blockquote lang="'+mission.lang+'">'+step.line+'</blockquote>':'')+
     (translated?'<p class="translation">'+target(step.meaning)+'</p>':'')+
     (phonetics?'<p class="phon">'+tr('Aprox.','Approx.')+' · '+step.phon+'</p>':'')+
@@ -82,8 +101,10 @@ function lineText(){
 }
 function updateLine(){
   if(!$('line'))return
+  if(subtitles || translated || phonetics)textShown=true
+  document.querySelector('[data-do="cc"]')?.setAttribute('aria-disabled',String(mutedVoice))
   $('line').innerHTML=lineText()
-  $('live').textContent=speech==='playing'?(showingModel?tr('Ejemplo','Model'):tr('Hablando','Speaking')):speech==='loading'?tr('Conectando','Connecting'):tr('En línea','Connected')
+  $('live').textContent=speech==='playing'?(showingModel?tr('Ejemplo','Model'):tr('Hablando','Speaking')):speech==='loading'?tr('Conectando','Connecting'):mutedVoice?tr('Texto','Text'):tr('En línea','Connected')
   for(const [key,flag] of [['cc',subtitles],['translate',translated],['phon',phonetics]] as const){
     document.querySelector('[data-do="'+key+'"]')?.setAttribute('aria-pressed',String(flag))
   }
@@ -99,7 +120,7 @@ function drawTurn(preserveInput=false){
       <div class="row"><small>${label}</small><small>${num(i+1)} / ${num(count)}</small></div>
       <div class="segments">${Array.from({length:count},(_,n)=>'<b class="'+(n<i?'past':n===i?'present':'')+'"></b>').join('')}</div></div></div>
     <div class="caller"><div><small><i></i> ${bi(role)}</small><strong>${who}</strong></div>
-      <div class="signal"><div class="wave" aria-hidden="true">${'<b></b>'.repeat(27)}</div><small id="live"></small></div></div>
+      <div class="signal"><div class="wave" aria-hidden="true">${'<b></b>'.repeat(27)}</div><small id="live" role="status"></small></div></div>
     <div class="controls">${btn('repeat',icon('repeat')+'1×','soft',tr('Repetir voz','Replay voice'))}${btn('slowLine','0.75×','soft',tr('Escuchar despacio','Listen slowly'))}
       ${btn('cc','CC','soft',tr('Subtítulos','Captions'))}${btn('translate',tr('Traducir','Translate'),'soft')}${btn('phon','Aa','soft',tr('Pronunciación aproximada','Spanish pronunciation guide'))}</div>
     <div id="line">${lineText()}</div>
@@ -112,7 +133,7 @@ function drawTurn(preserveInput=false){
   if($('answer')) ($('answer') as HTMLTextAreaElement).value=old
 }
 function guideHTML(){
-  const k=remaining()[0]||goals()[0],ch=chunks[k]
+  const k=remaining()[0]||goals()[0],ch=exampleFor(k)
   if(!guide||!ch)return ''
   player.cards[k].seen=Date.now()
   save()
@@ -139,7 +160,7 @@ function drawInteraction(){
     const tags=goals().length>1?'<div class="tasklist">'+goals().map(k=>'<span class="'+(run.done.includes(k)?'hit':'')+'">'+(run.done.includes(k)?'✓ ':'○ ')+bi(chunks[k].task)+'</span>').join('')+'</div>':''
     const placeholder=mission.lang==='en'?'Your reply…':'Uw antwoord…'
     $('interaction').innerHTML=tags+`
-      <label for="answer" class="note">${mode===0?tr('Puedes usar el ejemplo. Luego ocúltalo y responde.','Try the example, then hide it and reply.'):tr('Dilo en voz alta y escríbelo.','Say it aloud, then type it.')}</label>
+      <label for="answer" class="note">${mode===0?tr('Escribe tu respuesta. Si te atascas, abre el ejemplo.','Type your reply. Open the example if you get stuck.'):tr('Puedes decirlo antes de escribir. Sin micrófono.','Try saying it first, then type it. No microphone.')}</label>
       <textarea id="answer" lang="${mission.lang}" rows="2" autocomplete="off" maxlength="500" spellcheck="false" placeholder="${placeholder}"></textarea>
       <div class="row">${primary('send',tr('Enviar','Send'))}${btn('help',icon('book')+tr('Ejemplo','Example'),mode===0?'soft':'link')}
       ${advanced?btn('blocks',tr('Usar bloques','Use chunks'),'link'):''}</div>${guideHTML()}`
@@ -158,11 +179,12 @@ function lose(msg:Bi,override=false){
   run.miss=true
   feedback=msg
   allowOverride=override
+  face?.react(false)
   audio.fx('bad')
   save()
   drawFeedback()
 }
-function resolveTurn(message:Bi,ok:boolean){
+function resolveTurn(message:Bi,ok:boolean,accepted=true){
   if(result)return
   audio.stop()
   document.body.classList.remove('talk')
@@ -170,12 +192,13 @@ function resolveTurn(message:Bi,ok:boolean){
   updateLine()
   result=message
   if(ok) run.score++
-  const slot=step.kind==='listen'&&(subtitles||!run.heard)?4:advanced?3:['listen','choice','order','reply'].indexOf(step.kind)
-  if(step.kind!=='listen'||run.heard||subtitles){
+  const slot=step.kind==='listen'&&textShown?4:advanced?3:['listen','choice','order','reply'].indexOf(step.kind)
+  if(step.kind!=='listen'||run.heard||textShown){
     player.stats[slot][1]++
     if(ok) player.stats[slot][0]++
   }
   commitTurn()
+  face?.react(accepted)
   audio.fx(ok?'good':'token')
   drawInteraction()
   document.querySelector<HTMLButtonElement>('[data-do="next"]')?.focus({preventScroll:true})
@@ -193,16 +216,26 @@ function assessReply(manual=false){
     speakLine(false,false,true)
     return
   }
-  const accepted=manual?remaining().slice(0,1):remaining().filter(k=>judge(value,k))
+  const accepted=manual?remaining().slice(0,1):remaining().filter(k=>judge(value,k,contextFor(k)))
   if(!accepted.length){
     const k=remaining()[0]
-    const msg:Bi=k==='receipt'&&/logs?/i.test(value)?['Alex no tiene registros internos. Pide el recibo.','Alex can’t access internal logs. Ask for a receipt.']:
+    const msg:Bi=contextFor(k)==='numbers'?['Indica cuántos errores había antes y cuántos quedan. Usa “from … to …”.','Give the starting and ending error counts. Use “from … to …”.']:
+      contextFor(k)==='reservation'?['Mira el nombre de la reserva. Puedes decir solo el nombre.','Check the booking name. Just the name is enough.']:
+      contextFor(k)==='map'?['Menciona el mapa o los archivos que necesitas.','Mention the map or the files you need.']:
+      k==='logs'?['¿Qué archivo debe enviarte? Pide los registros del fallo.','Which file do you need? Ask for the error logs.']:
+      k==='receipt'&&/logs?/i.test(value)?['Alex no tiene registros internos. Pide el recibo.','Alex can’t access internal logs. Ask for a receipt.']:
       k==='update'&&/soon|later|asap/i.test(value)?['Da un plazo concreto, por ejemplo mañana.','Give a clear time, such as tomorrow.']:
-      ['No reconocí esa parte. '+chunks[k].task[0],'I missed that part. '+chunks[k].task[1]]
-    lose(msg,true)
+      ['No reconocí esa parte. '+(job.k?step.task:chunks[k].task)[0],'I missed that part. '+(job.k?step.task:chunks[k].task)[1]]
+    // Una interpretación dudosa no es un error demostrado.
+    feedback=msg
+    run.assisted=true
+    save()
+    allowOverride=true
+    drawFeedback()
     return
   }
-  if(manual || accepted.some(k=>Date.now()-player.cards[k].seen<DAY))run.assisted=true
+  if(manual && !allowOverride)return
+  if(manual || allowOverride || accepted.some(k=>Date.now()-player.cards[k].seen<DAY))run.assisted=true
   const grade=run.miss?1:run.assisted?2:3
   for(const k of accepted){
     run.done.push(k)
@@ -212,7 +245,9 @@ function assessReply(manual=false){
   input.value=''
   allowOverride=false
   if(!remaining().length){
-    const success:Bi=grade===3?['Mensaje recibido sin pistas.','Message received without hints.']:['Mensaje recibido. Prueba sin ayuda la próxima vez.','Message received. Try without help next time.']
+    const success:Bi=manual?['Autoevaluación guardada. Practícalo después sin el modelo.','Self-assessment saved. Try again later without the model.']:
+      !job.k && accepted.includes('logs')?['Mara te envió los registros del error.','Mara sent you the error logs.']:
+      grade===3?['Mensaje recibido sin pistas.','Message received without hints.']:['Mensaje recibido. Prueba sin ayuda la próxima vez.','Message received. Try without help next time.']
     resolveTurn(success,grade===3)
   } else {
     feedback=accepted.includes('receipt')?['Alex envió el comprobante P-482.','Alex sent receipt P-482.']:['Recibido. '+chunks[remaining()[0]].task[0],'Got it. '+chunks[remaining()[0]].task[1]]
@@ -256,7 +291,7 @@ function victory(){
   screen='win'
   const promoted=mastery().rank>beforeRank,rank=bi(ranks[mastery().rank])
   const chapter=job.k?tr('Reto completado','Challenge complete'):tr('Misión cumplida','Mission complete')
-  const end=job.k?bi(chunks[job.k].task):bi(mission.outcome)
+  const end=job.k?bi(step.task):bi(missionOutcome(mission,run.decision))
   const reward=finalAward.map(a=>'<span class="award">'+icon('medal')+bi(a)+'</span>').join('')
   const decision=mission.steps.find(s=>s.kind==='choice')
   const consequence=!job.k&&run.decision>=0&&decision?.feedback?bi(decision.feedback[run.decision]):''
@@ -270,12 +305,13 @@ function victory(){
     <h1>${promoted?tr('Ascenso','Rank up'):tr('Canal','Channel')}<br><em>${promoted?rank:tr('cerrado','closed')}</em></h1>
     <p>${end}</p>
     ${consequence?'<p class="note">'+consequence+'</p>':''}
-    <div class="metric">${tr('Turnos sin ayuda','Unaided turns')}<strong>${finalScore} / ${job.k?1:mission.steps.length}</strong></div>
+    <div class="metric">${tr('Turnos al primer intento sin ayuda','First try without help')}<strong>${finalScore} / ${job.k?1:mission.steps.length}</strong></div>
     ${bar(finalScore,job.k?1:mission.steps.length)}
+    <div class="metric">${tr('Objetivos expresados sin pistas','Skills used without hints')}<strong>${run.independent}</strong></div>
     <div class="row prizes">${reward}</div>${reminder}
     <div class="row taste"><span>${tr('¿Más de este tema?','More of this topic?')}</span>${btn('rate:1',tr('Sí','Yes'),lastRating===1?'pill active':'pill')}${btn('rate:-1',tr('Menos','Less'),lastRating===-1?'pill active':'pill')}</div>
     ${short?'<p class="note">'+tr('Buen momento para descansar. Tu progreso está guardado.','A good time for a break. Progress saved.')+'</p>':''}
-    <div class="row">${job.k?primary('home',tr('Volver al inicio','Back home')):primary('story',!player.story?tr('Modo historia','Story mode'):chapterIndex()<0?tr('Ver desenlace','See ending'):tr('Siguiente capítulo','Next chapter'))}
+    <div class="row">${job.k?primary('home',tr('Volver al inicio','Back home')):primary('story',!player.story?tr('Modo historia','Story mode'):storyClosed()?tr('Ver desenlace','See ending'):tr('Siguiente capítulo','Next chapter'))}
       ${job.k?'':btn('home',tr('Práctica libre','Free play'),'link')}${btn('stats',tr('Mi progreso','My progress'),'soft')}</div>
     </section>`,screen,speaker())
 }

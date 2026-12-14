@@ -6,9 +6,15 @@ body[data-art="1"]{--hot:#ffd47b;--cool:#86f1bc}
 body[data-art="2"]{--hot:#ff90ac;--cool:#c8b5ff}
 body[data-art="3"]{--hot:#ff9f68;--cool:#7debd8}
 body[data-art="4"]{--hot:#ffd071;--cool:#70edfa}
-#world,#world:after,#art,#weather,#light{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;pointer-events:none}
+#world,#world:after,#portrait,#weather,#light{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;pointer-events:none}
 #world{z-index:-1;overflow:hidden}
-#art{object-fit:cover;object-position:73% 33%}
+#portrait{object-position:73% 33%;overflow:hidden}
+#art{display:block;width:100%;height:100%;object-fit:cover;object-position:inherit}
+#rig,#rig canvas,#neck,#skull{position:absolute;top:0;left:0;pointer-events:none}
+#rig,#neck,#skull{width:1000px;height:941px}
+#rig{transform-origin:0 0}
+#chest{transform-origin:65% 88%}
+#rig #face{left:423px;top:245px;width:220px;height:230px}
 #world:after{content:"";background:linear-gradient(90deg,#05121bf5 0%,#05111fd9 32%,#05111f00 70%),linear-gradient(#03101cc2,transparent 22%,transparent 52%,#030d18cc 84%,#04101c)}
 #light{background:radial-gradient(ellipse at 48% 49%,#ff955a2b,transparent 37%);animation:glow 8s ease-in-out infinite alternate}
 [data-art="2"] #light{background:radial-gradient(ellipse at 50% 50%,#bc78ff40,transparent 42%)}
@@ -23,7 +29,7 @@ button{background:none;border:0;cursor:pointer;min-height:44px;padding:10px 13px
 button:not(:disabled):hover,summary:hover{background-color:#d0efff18}
 button:not(:disabled):active{transform:scale(.975)}
 button:disabled{opacity:.48;cursor:default}
-button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--cool);outline-offset:3px}
+button:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--cool);outline-offset:3px;box-shadow:0 0 0 6px #04101d}
 main:focus{outline:none}
 nav,header,.row,.rail,.setting,.metric,.modalhead,.rankbanner,.launch,.kicker,.duration,.identity span,.award{display:flex;align-items:center}
 header,.rail,.setting,.metric,.modalhead{justify-content:space-between}
@@ -38,7 +44,8 @@ em{font-style:normal;color:var(--hot)}
 .rank b{color:var(--cool);font:700 13px var(--mono)}
 .rank .icon,.rankbanner .icon{color:var(--hot)}
 .tool,.locale,.soft,.pill{background:#091927c4;border:1px solid var(--line)}
-.tool{width:44px;padding:0}
+.tool{width:44px;padding:0;flex:none}
+:is(.tool,.locale,.rank,.soft,.pill):not(:disabled):hover{background-color:#18344a}
 main{display:flex;flex:1;flex-direction:column;position:relative}
 .lobby{margin:auto 0;width:min(55vw,760px);padding:clamp(32px,5vh,80px) 0 22px}
 .kicker,small,.micro,.rail>span,.duration{font:bold 12px/1.4 var(--mono);letter-spacing:.115em;text-transform:uppercase}
@@ -55,7 +62,11 @@ p{margin:10px 0 16px;color:#e2eaf0}
 .row{gap:10px;flex-wrap:wrap}
 .launch{gap:23px;margin:29px 0 5px}
 .primary{justify-content:space-between;gap:34px;background:var(--hot);color:#10161c;padding:12px 23px;min-height:55px;font:23px var(--head);text-transform:uppercase;border-radius:2px;clip-path:polygon(0 0,100% 0,100% calc(100% - 13px),calc(100% - 13px) 100%,0 100%)}
-.primary:focus-visible{outline:0;box-shadow:inset 0 0 0 4px white}
+.primary:focus-visible{outline:3px solid var(--ink);outline-offset:-6px;box-shadow:none}
+@media(forced-colors:active){
+  .primary:focus-visible{outline-color:Highlight}
+  button[aria-pressed=true],.card.selected{border:3px solid Highlight}
+}
 .launch .primary{min-height:65px;min-width:268px;font-size:26px}
 .primary:not(:disabled):hover{background-color:#ffcb96;transform:translateY(-2px)}
 .primary .icon{width:24px;height:24px}
@@ -86,15 +97,15 @@ p{margin:10px 0 16px;color:#e2eaf0}
 .card.selected small{color:var(--hot)}
 .card strong{display:block;margin-top:4px;font-size:clamp(18px,1.5vw,26px);line-height:1.06;max-width:13ch;text-shadow:0 2px 3px #000}
 .card .icon{position:absolute;right:6px;top:6px;background:var(--cool);color:var(--ink);padding:3px;border-radius:50%}
-dialog{color:inherit;background:var(--pane);border:1px solid #7295aa66;backdrop-filter:blur(20px);width:min(94vw,550px);max-height:90vh;max-height:90svh;padding:0;border-radius:12px;box-shadow:0 20px 120px #0009}
+dialog{scroll-padding-block:88px 14px;overscroll-behavior:contain;color:inherit;background:var(--pane);border:1px solid #7295aa66;backdrop-filter:blur(20px);width:min(94vw,550px);max-height:90vh;max-height:90svh;padding:0;border-radius:12px;box-shadow:0 20px 120px #0009}
 dialog::backdrop{background:#020b16b8;backdrop-filter:blur(6px)}
 .modalhead{position:sticky;top:0;padding:16px 24px;background:#0b1c2b;border-bottom:1px solid var(--line);z-index:2}
-.modalhead h2{font-size:35px}
+.modalhead h2{font-size:35px;overflow-wrap:anywhere}
 .inside{padding:12px 24px 24px;font-size:16px}
 .setting,.metric{gap:12px;padding:12px 0;border-bottom:1px solid #ffffff19}
 .metric strong{color:var(--cool);font-size:20px;flex-shrink:0}
 select{font-size:15px;padding:9px 6px;background:#142a3c;max-width:56%;border:1px solid var(--line);border-radius:5px}
-input[type=checkbox]{width:24px;height:24px;accent-color:var(--hot)}
+input[type=checkbox]{flex:none;width:24px;height:24px;accent-color:var(--hot)}
 .pill{border-radius:30px;font-size:14px}
 .active,.award{border-color:var(--cool);color:var(--cool);background:#67daba10}
 .note{font-size:14px;line-height:1.5}
@@ -111,3 +122,12 @@ summary{cursor:pointer;padding:9px 0}
 .entry strong{font-size:21px}
 .entry small{color:var(--cool);float:right;margin:5px 0 0 8px}
 #notice:not(:empty){position:fixed;bottom:22px;left:50%;transform:translateX(-50%);width:max-content;max-width:88%;background:#132c3e;color:white;border:1px solid var(--cool);border-radius:7px;padding:10px 16px;z-index:10;font-size:15px}
+.mixer{margin:12px 0;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#04131d85}
+.mixer summary{padding:14px 0;color:var(--cool);font-weight:700;cursor:pointer}
+.mixer summary .icon{margin:0 8px;vertical-align:middle}
+.mixer .setting{border:0;padding:4px 0}
+.mixer .row{gap:6px;flex-wrap:wrap}
+.mixer .soft{flex:1;padding:9px 6px}
+.volume{display:grid;grid-template-columns:minmax(4em,auto) 1fr 3em;gap:8px;align-items:center;font-size:14px;color:var(--muted);padding-bottom:10px}
+.volume input{min-width:0;width:100%;height:38px;accent-color:var(--hot);cursor:pointer}
+.volume output{text-align:right;font-variant-numeric:tabular-nums}

@@ -14,7 +14,7 @@ const probes: Record<string, Probe[]> = {
     probe(0, 0, 'The backup stopped at midnight. I still have the server window open.',
       'La copia de seguridad se detuvo a medianoche. Todavía tengo abierta la ventana del servidor.',
       'de BÁK-ap stopt at MÍD-nait. ai stil jav de SÉR-ver uín-dou ÓU-pen',
-      ['Solicita los registros de esa noche.', 'Request the logs from that night.'])
+      ['Pide los registros de la copia de seguridad.', 'Ask for the backup logs.'])
   ],
   investigate: [
     probe(3, 2, 'My flight is on Sunday. Why does the app say Monday?',
@@ -74,7 +74,7 @@ const probes: Record<string, Probe[]> = {
     probe(1, 3, 'The tournament starts soon. Why can’t you test the new map?',
       'El torneo empieza pronto. ¿Por qué no puedes probar el mapa nuevo?',
       'de TÚR-na-ment starts SUN. uái kant yu test de niu MAP?',
-      ['Indica qué permiso o recurso te falta.', 'Say which permission or resource you’re missing.'])
+      ['Pide acceso al mapa o a sus archivos.', 'Ask for access to the map or its files.'])
   ],
   role: [
     probe(3, 2, 'Small world! I’m here for the tech conference too. What do you do?',
@@ -90,7 +90,7 @@ const probes: Record<string, Probe[]> = {
     probe(0, 0, 'We changed the checkout last month. What got better?',
       'Cambiamos el proceso de compra el mes pasado. ¿Qué mejoró?',
       'ui chéinyd de CHÉK-aut last manth. uat gat BÉ-ter?',
-      ['Describe una mejora que ya se notó.', 'Describe one improvement people already noticed.']),
+      ['Explica qué mejoró para quienes pagan en la app.', 'Report an improvement for people paying in the app.']),
     probe(2, 1, 'Your résumé lists a lot of tools. What changed for your users?',
       'Tu currículo enumera muchas herramientas. ¿Qué cambió para los usuarios?',
       'yor RÉ-zu-mei lists a lat av TULZ. uat chéinyd for yor YÚ-zers?',
@@ -149,11 +149,11 @@ const probes: Record<string, Probe[]> = {
   nameNL: [
     probe(2, 1, 'Welke naam mag ik op uw pasje zetten?',
       '¿Qué nombre pongo en su tarjeta de acceso?', 'UÉL-ke naam maj ik op ü PÁS-ye ZÉ-ten?',
-      ['Para tu tarjeta de trabajo, di un nombre ficticio.', 'Give a fictional name for your work badge.'],
+      ['Usa el nombre ficticio Sam para la tarjeta de trabajo.', 'Give Sam as the name for your work badge.'],
       'What name should I put on your badge?'),
     probe(1, 3, 'Ik ben Leo. Hoe heet jij?',
       'Soy Leo. ¿Cómo te llamas?', 'ik ben LÉ-o. ju jeet YÉI?',
-      ['Preséntate en el chat de voz con un nombre inventado.', 'Introduce yourself in voice chat with a made-up name.'],
+      ['Preséntate a Leo con un nombre inventado.', 'Introduce yourself to Leo with a made-up name.'],
       'I’m Leo. What’s your name?')
   ],
   repeatNL: [
@@ -166,4 +166,14 @@ const probes: Record<string, Probe[]> = {
       ['Se cortó la llamada. Pide que repitan el código.', 'The call broke up. Ask to hear the code again.'],
       'The code is four, seven, three.')
   ]
+}
+
+// El ejemplo debe resolver el reto que se muestra, incluso con el audio de respaldo.
+const mapExample:Chunk = {
+  ...chunks.blocker,
+  say:'I need the map files.',
+  meaning:['Necesito los archivos del mapa.', 'I need the map files.'],
+  phon:'ai NÍD de MAP fáils',
+  ipa:'/aɪ niːd ðə mæp faɪlz/',
+  tip:['Nombra el recurso que te falta para probar el mapa.', 'Name what you need to test the map.']
 }

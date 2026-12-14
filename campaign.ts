@@ -33,6 +33,11 @@ type Mission = {
   location: Bi
   steps: Step[]
   outcome: Bi
+  outcomes?: Bi[]
+}
+
+function missionOutcome(mission: Mission, decision: number): Bi {
+  return mission.outcomes?.[decision] ?? mission.outcome
 }
 
 function phrase(task: Bi, say: string, es: string, phon: string, tip: Bi, ipa: string, en = say): Chunk {
@@ -81,9 +86,9 @@ const chunks: Record<string, Chunk> = {
     ['Enlaza “I’m a” sin omitir el artículo.', 'Link “I’m a” and keep the article.'], '/aɪm ə ˈsɔftwɛɹ dɪˈvɛləpɚ/'
   ),
   impact: phrase(
-    ['Explica qué mejoró con tu trabajo.', 'Say what your work improved.'],
-    'I reduced payment errors.', 'Reduje los errores de pago.', 'ai ri-DÚST PÉI-ment É-rors',
-    ['Destaca el resultado. “Reduced” termina en t.', 'Stress the result. “Reduced” ends in a t sound.'], '/aɪ ɹɪˈdust ˈpeɪmənt ˈɛɹɚz/'
+    ['Explica cómo bajaron los errores de pago. Usa las dos cifras.', 'Describe the drop in payment errors. Use both numbers.'],
+    'Payment errors went down from ten to two.', 'Los errores de pago bajaron de diez a dos.', 'PÉI-ment É-rors uent DÁUN from TEN ta TÚ',
+    ['Usa “from” para la cifra inicial y “to” para la final.', 'Use “from” for the starting number and “to” for the final one.'], '/ˈpeɪmənt ˈɛɹɚz wɛnt daʊn frəm tɛn tə tu/'
   ),
   question: phrase(
     ['Haz una pregunta sobre el equipo o el puesto.', 'Ask about the team or the role.'],
@@ -111,9 +116,9 @@ const chunks: Record<string, Chunk> = {
     ['La b final de “heb” se oye como p en aislamiento.', 'The final b of “heb” sounds like p in isolation.'], '/ɪk ɦɛp ən reːzɛrˈveːrɪŋ/', 'I have a reservation.'
   ),
   nameNL: phrase(
-    ['Da un nombre ficticio.', 'Give a fictional name.'],
+    ['La reserva está a nombre de Sam. Díselo a Finn.', 'The booking is under Sam. Tell Finn the name.'],
     'Ik heet Sam.', 'Me llamo Sam.', 'ik jeet SAM',
-    ['Alarga la e de “heet”. La h es aspirada.', 'Stretch the vowel in “heet”. Breathe out on h.'], '/ɪk ɦeːt sɑm/', 'My name is Sam.'
+    ['También puedes decir “Op naam van Sam” o solo “Sam”.', 'You can also say “Op naam van Sam” or just “Sam”.'], '/ɪk ɦeːt sɑm/', 'My name is Sam.'
   ),
   repeatNL: phrase(
     ['Pide que lo repita con cortesía.', 'Politely ask for a repeat.'],
@@ -191,10 +196,15 @@ const missions: Mission[] = [
         [['Soporte activa tu cuenta. Puedes hacer la prueba.', 'Support activates your account. You can run the test.'], ['Leo hace la primera prueba. Aún necesitas acceso para repetirla.', 'Leo runs the first test. You still need access to repeat it.'], ['Leo mantiene la versión en pausa hasta completar la prueba.', 'Leo keeps the release on hold until the test runs.']]
       ),
       reply(dialogue('What’s on your list for today?', '¿Qué tienes planeado para hoy?', 'uats on yor LIST for tu-DÉI?'), ['plan']),
-      reply(dialogue('Mara missed the call. Leave her a short update. What’s done, what’s next, and when will you check in?', 'Mara se perdió la llamada. Déjale un resumen. ¿Qué terminaste, qué sigue y cuándo le avisarás?', 'MÁ-ra mist de KOL. liv jer a short ÁP-deit. uats DAN, uats NEKST, and uén uil yu chek IN?'),
+      reply(dialogue('Mara missed the call. Leave her a short update. What’s done, what’s next, and when will you check in?', 'Mara no pudo asistir. Déjale un resumen. ¿Qué terminaste, qué sigue y cuándo le avisarás?', 'MÁ-ra mist de KOL. liv jer a short ÁP-deit. uats DAN, uats NEKST, and uén uil yu chek IN?'),
         ['past', 'plan', 'update'], ['Deja una nota con avance, próximo paso y hora de contacto.', 'Leave a note with progress, next step and an update time.'])
     ],
-    outcome: ['La compra de prueba genera un solo cargo. Leo invita al café y tú ya tienes una historia para tu entrevista.', 'The test order produces one charge. Coffee is on Leo, and you have a story for your interview.']
+    outcome: ['Leo te envía el informe de la prueba para tu entrevista.', 'Leo sends you the test report for your interview.'],
+    outcomes: [
+      ['Haces la compra de prueba y ves un solo cargo. Leo invita al café.', 'You place a test order and see just one charge. Coffee is on Leo.'],
+      ['Leo te muestra el resultado de su prueba. Un pedido, un solo cargo. Aún necesitas acceso para repetirla.', 'Leo shows you his test result. One order, one charge. You still need access.'],
+      ['Con la versión aún en pausa, el equipo repite la compra. Esta vez hay un solo cargo. Leo adjunta el resultado al informe.', 'Before release, the team tries the purchase again. This time there’s one charge. Leo adds the result to the report.']
+    ]
   },
   {
     title: ['La entrevista', 'The Interview'],
@@ -207,7 +217,7 @@ const missions: Mission[] = [
         dialogue("I'm not an engineer. Can you explain the problem in plain English?", 'No soy ingeniera. ¿Puedes explicar el problema en palabras sencillas?', 'aim nat an en-yi-NÍR. kan yu eks-PLÉIN de pró-blem in pléin ÍNG-lish?'),
         ['Explícale lo ocurrido a alguien sin formación técnica.', 'Explain what happened to a nontechnical listener.'], 1,
         ['We had a retry issue in the API.', 'Some guests paid twice for one room.', 'Our customers had a problem.'],
-        [['Noor pregunta qué vieron los clientes. Cambia el término técnico por su efecto.', 'Noor asks what customers saw. Replace the technical term with its effect.'], ['Noor entiende el coste para los huéspedes. Te pide una cifra.', 'Noor understands the cost to guests. She asks for a number.'], ['Noor necesita saber cuál fue el problema concreto.', 'Noor needs to know what actually went wrong.']]
+        [['Noor pregunta qué vieron los clientes. Cambia el término técnico por su efecto.', 'Noor asks what customers saw. Replace the technical term with its effect.'], ['Noor entiende el problema. Ahora quiere ver las cifras.', 'Noor understands the problem. Now she wants to see the numbers.'], ['Noor necesita saber cuál fue el problema concreto.', 'Noor needs to know what actually went wrong.']]
       ),
       listen(
         dialogue('Your report says ten payment errors last week and only two this week. Is that right?', 'Tu informe dice que hubo diez errores de pago la semana pasada y solo dos esta semana. ¿Correcto?', 'yor ri-PÓRT sez ten PÉI-ment é-rors last uík and óun-li TU dis uík. iz dat RÁIT?'),
@@ -215,10 +225,10 @@ const missions: Mission[] = [
         [['Bajaron de diez a dos', 'Errors fell from ten to two'], ['Aumentaron de dos a diez', 'Errors rose from two to ten'], ['Desaparecieron por completo', 'Errors disappeared completely']],
         [['Tienes un resultado concreto para la entrevista.', 'You have a concrete result for the interview.'], ['“Last week” introduce la cifra anterior.', '“Last week” introduces the earlier number.'], ['Todavía quedan dos errores.', 'Two errors remain.']]
       ),
-      order(dialogue('Great. What did you improve?', 'Genial. ¿Qué mejoraste?', 'gréit. uat did yu im-PRÚV?'), 'impact', ['I', 'reduced', 'payment', 'errors.']),
+      order(dialogue('Great. What did you improve?', 'Genial. ¿Qué mejoraste?', 'gréit. uat did yu im-PRÚV?'), 'impact', ['Payment errors', 'went down', 'from ten', 'to two.']),
       reply(dialogue('We work in small teams. What would you like to know about the role?', 'Trabajamos en equipos pequeños. ¿Qué te gustaría saber sobre el puesto?', 'ui uerk in smol TIMZ. uat ud yu láik ta NÓU a-báut de RÓUL?'), ['question']),
       reply(dialogue('Our developers test new features with hotel staff. Can you send a short intro for the team?', 'Nuestros desarrolladores prueban funciones nuevas con el personal del hotel. ¿Puedes enviar una presentación breve al equipo?', 'áu-er di-VÉ-la-pers test niu FÍ-chers uith jou-TÉL staf. kan yu send a short ÍN-trou for de tim?'),
-        ['role', 'past', 'impact'], ['Preséntate al equipo. Incluye tu profesión, una tarea terminada y su resultado.', 'Introduce yourself to the team. Include your role, a completed task and its impact.'])
+        ['role', 'past', 'impact'], ['Di tu profesión, qué corregiste y cómo bajaron los errores. Incluye ambas cifras.', 'Give your role, what you fixed and how errors fell. Include both numbers.'])
     ],
     outcome: ['Noor te invita a una prueba con recepción. Esta vez escucharás el problema directamente de un huésped.', 'Noor invites you to a front desk trial. This time, you’ll hear directly from a guest.']
   },
@@ -247,7 +257,7 @@ const missions: Mission[] = [
       reply(dialogue('One more thing. My friend is still waiting for a booking email. What should I tell her?', 'Una cosa más. Mi amiga todavía espera el correo de reserva. ¿Qué le digo?', 'uan mor THING. mai frend iz stil UÉI-ting for a BÚ-king í-meil. uat shud ai TEL jer?'),
         ['apology', 'investigate', 'update'], ['Redacta un mensaje para su amiga. Discúlpate, ofrece revisar el caso y fija un plazo.', 'Write her a message. Apologize, offer to check and give an update time.'])
     ],
-    outcome: ['La llave vuelve a aparecer y el correo llega. Noor te deja una última llamada de cortesía, esta vez en neerlandés.', 'The key reappears and the email arrives. Noor leaves you one last courtesy call, this time in Dutch.']
+    outcome: ['Alex confirma que ya ve la llave y que su amiga recibió el correo. Noor te escribe desde el puerto.', 'Alex can see the key again. The booking email arrived, too. Noor sends you a message from the harbor.']
   },
   {
     title: ['Al otro lado', 'Across the Desk'],
@@ -273,6 +283,11 @@ const missions: Mission[] = [
       reply(dialogue('Het café is links, naast de lift. De kamers zijn rechts.', 'El café está a la izquierda, junto al ascensor. Las habitaciones están a la derecha.', 'et ka-FÉ is links, naast de lift. de KÁ-mers sein rejts', 'The café is on the left, next to the elevator. The rooms are on the right.'),
         ['repeatNL'], ['No captaste las indicaciones. Pide que las repita.', 'You missed the directions. Ask Finn to repeat them.'])
     ],
-    outcome: ['Finn repite despacio “Links, naast de lift”. Encuentras el café. Tu habitación está lista cuando vuelves.', 'Finn repeats “Links, naast de lift” slowly. You find the café. Your room is ready when you return.']
+    outcome: ['Finn repite las indicaciones despacio. Ya sabes dónde esperar.', 'Finn repeats the directions slowly. Now you know where to wait.'],
+    outcomes: [
+      ['Finn repite «De kamers zijn rechts». Esperas en recepción hasta que te entrega la llave.', 'Finn repeats “De kamers zijn rechts.” You wait at the desk until he hands you the key.'],
+      ['Finn repite «Links, naast de lift». Encuentras el café y canjeas tu vale. Al volver, tu habitación está lista.', 'Finn repeats “Links, naast de lift.” You find the café and use your voucher. Your room is ready when you return.'],
+      ['Finn repite «Links, naast de lift» y señala el café en el mapa. Ahora sabes cómo llegar.', 'Finn repeats “Links, naast de lift” and points to the café on the map. Now you know the way.']
+    ]
   }
 ]

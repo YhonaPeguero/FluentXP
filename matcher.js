@@ -13,7 +13,7 @@
   const technical = /^(?:(?:hey|sorry|please|so|ok|okay) )?(?:(?:(?:can|could|would) you (?:please )?tell me )?what (?:happened|went wrong|are you seeing|did you see|exactly happened)|when did (?:it|this|the issue) (?:start|happen)|how (?:do|can|could) (?:i|we) (?:reproduce|replicate)|(?:could|can|would) you (?:please )?(?:describe|explain) (?:the |this )?(?:problem|issue|bug|error)|(?:can|could) you (?:please )?tell me more)\b/
 
   function requests(line, goal) {
-    if (goal === 'logs' && technical.test(line)) return true
+    if (goal === 'logs' && technical.test(line)) return !/\bwhat (?:exactly )?(?:happened|went wrong)\b/.test(line)
     const object = objects[goal].exec(line)
     if (!object) return false
     const prefix = line.slice(0, object.index).trim()
@@ -27,10 +27,10 @@
   }
 
   const commitment = /\b(?:(?:i|we) (?:will|am going to|are going to|promise to|can)|let (?:me|us)|allow me to|our team will) (?:definitely |personally |just |also |now |quickly |help )?/
-  const investigation = /^(?:investigate|look into|dig into|look at|take a look|check(?: on| out)?|review|verify|examine|analy[sz]e|troubleshoot|inspect|double check|find out|figure out|see (?:why|what)|work on|trace|research)\b/
+  const investigation = /^(?:investigate|debug|look into|dig into|look at|take a look|check(?: on| out)?|review|verify|examine|analy[sz]e|troubleshoot|inspect|double check|find out|figure out|see (?:why|what)|work on|trace|research)\b/
   const issue = /\b(?:it|this|that|what|why|how|issues?|problems?|payments?|charges?|transactions?|duplicates?|bugs?|errors?|logs?|details|incident|outage|case|cause|happened|system|report|server|failure|account|records?|billing|team|bank|order|receipt|bookings?|reservations?|rooms?|keys?|confirmation|booking email|your email|email delivery|request|situation|matter|status|card|app)\b/
   const response = /^(?:get back (?:to|with) you|come back to you|call back|be back with an update|get in touch|follow up|check back (?:in )?with you|report back|(?:call|email|message|contact|text|update|notify|inform) (?:you|her|him|them|mara|leo|alex|the team)|reply|respond|let you know|keep you (?:posted|updated|informed)|(?:send|give|provide|share|have|deliver|post|bring)(?: you)? (?:an? |the |another |my |your )?(?:status )?(?:update|answer|response|report)|be in touch|reach out to you)\b/
-  const day = /\b(?:tomorrow|today|tonight|(?:this|next) (?:morning|afternoon|evening|week)|monday|tuesday|wednesday|thursday|friday|saturday|sunday|(?:by |before |at )?(?:noon|midnight|lunchtime|eod|cob|(?:the )?(?:end|close) of (?:the )?(?:day|business)))\b/
+  const day = /\b(?:tomorrow|today|tonight|(?:this|next) (?:morning|afternoon|evening|week)|monday|tuesday|wednesday|thursday|friday|saturday|sunday|(?:by |before |at )?(?:noon|midnight|lunch|lunchtime|eod|cob|(?:the )?(?:end|close) of (?:the )?(?:day|business)))\b/
   const clock = /\b(?:(?:at|by|before|around) (?:[01]?\d|2[0-3])(?::[0-5]\d)?(?![:\d])|(?:0?[1-9]|1[0-2])(?::[0-5]\d)? ?(?:am|pm))\b/
   const namedHour = /\b(?:at|by|before|around) (?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?! (?:minutes?|mins?|hours?|hrs?|days?))\b/
   const duration = /\b(?:in|within) (?:the next )?(?:[1-9]\d{0,2}|a|an|half an|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|forty five|sixty|a couple of) (?:minutes?|mins?|hours?|hrs?|days?|business days?)\b/
@@ -40,7 +40,7 @@
     const action = pledge ? line.slice(pledge.index + pledge[0].length) : ''
     if (goal === 'investigate') {
       if (/^(?:ok |sure )?(?:i am|we are) on it$/.test(line)) return true
-      const current = line.match(/\b(?:i am|we are) (?:already )?(investigating|looking into|checking|reviewing|examining|working on|taking a look)\b/)
+      const current = line.match(/\b(?:i am|we are) (?:already )?(investigating|debugging|looking into|checking|reviewing|examining|working on|taking a look)\b/)
       const verb = investigation.exec(action)
       if (!current && !verb) return false
       const rest = current ? line.slice(current.index + current[0].length) : action.slice(verb[0].length)
@@ -56,18 +56,30 @@
   }
 
   // Un informe breve puede cubrir trabajo previo, próximos pasos y resultado.
-  const technicalNoun = /\b(?:bugs?|issues?|problems?|errors?|payments?|checkout|login|code|pr|pull requests?|fix(?:es)?|patch(?:es)?|features?|tickets?|tasks?|tests?|testing|app(?:lication)?s?|services?|website|backend|frontend|back end|front end|apis?|project|build|deploy(?:ment)?|release|changes?|update|dashboard|reports?|scripts?|docs?|documentation|database|server|queries|query|integration|system|pipeline|migration|data|demo|prototype|screen|page|design|tool|endpoint|platform|module|incident|outage|refunds?|transactions?|timeouts?|performance|latency|component|hotfix|logs?|orders?|flow|users?|customers?|process|version|software|it|this|that)\b/
-  const completed = /\b(?:(?:i|we)(?: have| had)?|ive|weve|yesterday|last (?:week|night)|this morning) (?:just |already |finally |successfully |also )?(?:fixed|solved|resolved|patched|closed|debugged|tested|ran|wrote|built|created|developed|added|finished|completed|reviewed|checked|investigated|worked on|implemented|updated|shipped|released|deployed|merged|sent|redesigned|designed|improved|delivered|found|identified|made|automated|set up|helped|integrated|removed|repaired|optimized|optimised|changed|launched|refactored|handled|managed|led|rolled back)\b/
-  const upcoming = /\b(?:(?:i|we) (?:will|plan to|want to|intend to|am going to|are going to|am planning to|are planning to|am about to|are about to)|(?:my|our|the) (?:next step|plan|goal|priority)(?: for today)? is to|today i (?:have to|need to)) (?:also |first |then |start to )?(?:test|retest|verify|release|run|ship|fix|resolve|work on|continue|finish|start|complete|review|check|validate|deploy|update|write|add|build|prepare|create|debug|implement|merge|push|monitor|investigate|look into|send|develop|deliver|set up|document|present|share|improve|retry|roll out)\b/
+  const technicalNoun = /\b(?:bugs?|issues?|problems?|errors?|payments?|checkout|login|code|pr|pull requests?|fix(?:es)?|patch(?:es)?|features?|tickets?|tasks?|tests?|testing|app(?:lication)?s?|services?|website|backend|frontend|back end|front end|apis?|project|build|deploy(?:ment)?|release|changes?|update|dashboard|reports?|scripts?|docs?|documentation|database|server|queries|query|integration|system|pipeline|migration|data|demo|prototype|screen|page|design|tool|endpoint|platform|module|incident|outage|refunds?|transactions?|timeouts?|performance|latency|component|hotfix|staging|production|logs?|orders?|flow|users?|customers?|process|version|software|it|this|that)\b/
+  const completed = /\b(?:(?:i|we)(?: have| had)?|ive|weve|yesterday|last (?:week|night)|this morning) (?:just |already |finally |successfully |also )?(?:fixed|solved|resolved|patched|closed|debugged|tested|ran|wrote|built|created|developed|added|finished|completed|reviewed|checked|investigated|worked on|implemented|updated|shipped|pushed|released|deployed|merged|sent|redesigned|designed|improved|delivered|found|identified|made|automated|set up|helped|integrated|removed|repaired|optimized|optimised|changed|launched|refactored|handled|managed|led|rolled back)\b/
+  const upcoming = /\b(?:(?:i|we) (?:will|plan to|want to|intend to|am going to|are going to|am planning to|are planning to|am about to|are about to)|(?:my|our|the) (?:next step|plan|goal|priority)(?: for today)? is to|today i (?:have to|need to)) (?:also |first |then |start to )?(?:test|retest|verify|release|run|ship|fix|resolve|work on|continue|finish|start|complete|review|check|validate|deploy|update|write|add|build|prepare|create|debug|implement|merge|push|monitor|investigate|debug|look into|send|develop|deliver|set up|document|present|share|improve|retry|roll out)\b/
   const scheduled = /\b(?:today|tomorrow|next|this (?:morning|afternoon|evening))\b/
   const inProgress = /\b(?:i am|we are) (?:testing|deploying|running|fixing|checking|reviewing|working on|finishing|releasing|updating|building|monitoring)\b/
   const resource = /\b(?:access|permissions?|rights|credentials?|a login|approval|the go ahead|feedback|a review|code review|the review|help|support|more time|time to|test data|a token|(?:the |a |my |our )?(?:test |staging |dev )?(?:servers?|database|environment|account|connection)|the logs|more details|qa|vpn|confirmation|a decision|a reply|an answer|a response)\b/
-  function blocker(line) {
+  function blocker(line, context) {
     if (/\b(?:do not|dont|didnt|no longer|wont|never|without) (?:really )?(?:need|want|require|have to|waiting)\b|\b(?:no blockers?|unblocked|already have|have access now|not blocked|not waiting|not a blocker|not needed|not required)\b/.test(line)) return false
     if (/\bneed to (?:test|check|review|deploy|update|fix|monitor|restart|build|debug|try)\b/.test(line)) return false
-    const need = /\b(?:(?:i|we) (?:still )?(?:need|require|lack|am waiting for|are waiting for|am blocked by|are blocked by|am missing|are missing|dont have|do not have|have no|cant get|cannot get)|(?:my|our|the) (?:only )?blocker is|waiting for|blocked (?:by|on)|(?:can|could|would) you (?:please )?(?:give|grant|send|share|provide|help))\b/
-    if (need.test(line) && resource.test(line)) return true
-    return /\b(?:(?:i|we) (?:still )?(?:cannot|cant|can not|am unable to|are unable to) (?:access|connect to|reach|log in to|log into|use)|(?:server|environment|database|vpn) is (?:down|unavailable|offline)|access (?:is|was) denied)\b/.test(line)
+    const need = /\b(?:(?:i|we) (?:still )?(?:need|require|lack|am waiting for|are waiting for|am blocked by|are blocked by|am missing|are missing|dont have|do not have|have no|cant get|cannot get)|(?:my|our|the) (?:only )?blocker is|waiting for|blocked (?:by|on)|(?:can|could|would) you (?:please )?(?:give|grant|request|send|share|provide|help|unlock|enable|restore))\b/
+    const denied = /\b(?:(?:i|we) (?:still )?(?:cannot|cant|can not|am unable to|are unable to) (?:access|connect to|reach|log in to|log into|sign in|sign into|get into|use)|access (?:is|was) denied)\b/.test(line)
+    const access = /\b(?:access|permissions?|rights|credentials?|login|account|password|vpn|token|invite|invitation|key|licen[cs]e)\b/.test(line)
+    if (context === 'map') {
+      const map = /\b(?:map|files?|level|game build)\b/.test(line)
+      return map && (denied || need.test(line) || /\b(?:can|could|may) i (?:get|have|access|download)\b/.test(line))
+    }
+    if (context === 'access' || context === 'resource') {
+      if (denied) return true
+      if (/\b(?:i|we) (?:still )?(?:need|require) (?:more )?(?:time|help|support)\b/.test(line)) return false
+      const equipment = /\b(?:build|map|files?|controllers?|consoles?|computers?|laptops?|equipment|servers?|test data|game|device|connection|headset|software)\b/
+      return need.test(line) && (access || (context === 'resource' && equipment.test(line)))
+    }
+    if (denied || (need.test(line) && (access || resource.test(line)))) return true
+    return /\b(?:server|environment|database|vpn) is (?:down|unavailable|offline)\b/.test(line)
   }
 
   const profession = /\b(?:(?:software|web|full ?stack|front ?end|back ?end|java|python|javascript|js|react|angular|typescript|mobile|app|application|ai|cloud|data|devops|support|systems?|test|qa|network|it|platform|security|product|project|ux|ui|technical|database|senior|junior|lead) ){0,3}(?:engineer|developer|programmer|designer|analyst|architect|tester|manager|administrator|technician|specialist|team lead|coder)\b/
@@ -78,9 +90,11 @@
     return /\bi (?:work in (?:software|web development|tech|it|engineering|qa|data science)|(?:build|develop|design|write|create) (?:web |mobile |software )?(?:software|applications|websites|apps|apis|systems|code))\b/.test(line)
   }
 
-  const badOutcome = /\b(?:errors?|incidents?|failures?|bugs?|issues?|problems?|costs?|complaints?|time|latency|downtime|delays?|timeouts?|waiting|manual work|workload|crashes|duplicates?|failed payments?|duplicate charges?|wait|tickets?|mistakes?)\b/
+  const badOutcome = /\b(?:errors?|incidents?|failures?|bugs?|issues?|problems?|costs?|complaints?|times?|latency|downtime|delays?|timeouts?|waiting|manual work|workload|crashes|duplicates?|failed payments?|duplicate charges?|wait|tickets?|mistakes?)\b/
   const goodOutcome = /\b(?:sales|revenue|reliability|uptime|speed|efficiency|satisfaction|performance|conversion|accuracy|coverage|quality|success|productivity|stability|security|retention|throughput|availability|usability|experience|accessibility|payments?|checkout|system|process|flow|app|service|platform)\b/
   function impact(line) {
+    // Vincula cada cambio a su propio resultado antes de evaluar la dirección.
+    if (/\band\b/.test(line)) return line.split(/\band\b/).some(part => impact(part.trim()))
     if (/\b(?:can|will|could|would|might|expected to|want to|hop(?:e|ing) to|wanted to|tried to|plan to|aim to|going to)\b/.test(line)) return false
     const less = /\b(?:reduced|cut|lowered|decreased|eliminated|prevented|avoided|removed|dropped|fell|went down|helped (?:to )?(?:reduce|cut|lower|eliminate)|fewer|less|halved|saved)\b/
     const more = /\b(?:improved|increased|raised|boosted|grew|went up|doubled|improves|increases)\b/
@@ -102,13 +116,24 @@
     if (goal === 'repeatNL') return /\b(?:(?:kun(?:t)?|kan) (?:u|je|jij)|zou (?:u|je|jij)|wil(?:t)? (?:u|je|jij))\b.{0,65}\b(?:herhalen|nog (?:een )?(?:keer|eens|maals) zeggen|opnieuw zeggen|nogmaals zeggen|overdoen)\b/.test(line) ||
       /^(?:pardon |sorry )?(?:nog (?:een )?(?:keer|eens)|nogmaals|herhaal (?:het|dat)|zeg (?:het|dat) nog eens)(?: alstublieft| alsjeblieft| aub)?$/.test(line)
     if (goal === 'nameNL') {
+      if (line === 'sam') return true
       const name = /\b(?:ik heet|mijn naam is|ik ben|mijn voornaam is|op naam van|mijn achternaam is|u kunt (?:me|mij)|je kunt (?:me|mij)) ([a-zà-öø-ÿ]{2,32})\b/.exec(line)
-      return !!name && !/^(?:een|de|het|er|uw|jouw|mijn|mij|hem|haar|iemand|deze|blij|goed|moe|klaar|hier|daar|thuis|wie|wat|gast|aan|op|in|van|te|samengevat|sorry|dit|met|naam|en|gereserveerd|alstublieft)$/.test(name[1])
+      return !!name && !/^(?:een|de|het|er|uw|jouw|mijn|mij|hem|haar|iemand|deze|blij|goed|ziek|boos|verdrietig|hongerig|moe|klaar|hier|daar|thuis|wie|wat|gast|aan|op|in|van|te|samengevat|sorry|dit|met|naam|en|gereserveerd|alstublieft)$/.test(name[1])
     }
-    return goal === 'bookNL' && /\b(?:(?:ik|wij|we) (?:heb|hebben) (?:een |al |de |hier |online |kamer |gemaakt |hotelkamer |voor vandaag )*(?:reservering|boeking|gereserveerd|geboekt)|(?:er )?is een reservering op (?:mijn )?naam|mijn reservering staat op naam)\b/.test(line)
+    return goal === 'bookNL' && /\b(?:(?:ik|wij|we) (?:heb|hebben) (?:een |al |de |hier |online |gisteren |vandaag |eerder |kamer |gemaakt |hotelkamer |voor vandaag )*(?:reservering|boeking|gereserveerd|geboekt)|(?:er )?is een reservering op (?:mijn )?naam|mijn reservering staat op naam)\b/.test(line)
   }
 
-  function professional(line, goal) {
+  // La entrevista pide ambos valores con su dirección, no solo una mejora genérica.
+  function reportedDrop(line) {
+    const report = line.replace(/\bten\b/g, '10').replace(/\btwo\b/g, '2')
+    if (!/\b(?:errors?|failed payments?|duplicate charges?|payment failures?)\b/.test(report)) return false
+    if (/\b(?:increased|rose|grew|went up|more|will|could|would|might|plan to|hope to|want to|going to)\b/.test(report)) return false
+    const change = /\b(?:from|down from) 10(?: (?:payment )?errors?)?(?: last week)? (?:down )?to (?:only |just )?2\b/.test(report)
+    const comparison = /\b10\b.{0,32}\blast week\b.{0,24}\b2\b.{0,24}\b(?:now|this week)\b/.test(report)
+    return change || comparison
+  }
+
+  function professional(line, goal, context) {
     switch (goal) {
       case 'past': return completed.test(line) && technicalNoun.test(line)
       case 'plan': {
@@ -117,14 +142,14 @@
         return technicalNoun.test(work) && (upcoming.test(work) || (scheduled.test(work) && inProgress.test(work)))
       }
       case 'role': return role(line)
-      case 'impact': return impact(line)
+      case 'impact': return context === 'numbers' ? reportedDrop(line) : impact(line)
       case 'question': return question(line)
       case 'apology': return /\b(?:sorry|i (?:do )?apologi[sz]e|we (?:do )?apologi[sz]e|my apologies|our apologies|please accept (?:my|our) apolog(?:y|ies)|i regret (?:the|this))\b/.test(line) && !/\b(?:say|said|be|feel|are you|you are|youre|you should|to be) (?:really |very )?sorry\b/.test(line)
       default: return false
     }
   }
 
-  root.judge = function judge(text, goal) {
+  root.judge = function judge(text, goal, context) {
     if (typeof text !== 'string' || text.length > 800 || typeof goal !== 'string') return false
     const request = Object.prototype.hasOwnProperty.call(objects, goal)
     const normalized = text.normalize('NFKC').toLowerCase()
@@ -142,17 +167,27 @@
       .replace(/\b(?:my|our) (?:test |user )?account is (?:locked|blocked|disabled)\b/g, 'i cannot access my account')
       .replace(/\b(?:i|we) need (?:you )?to unlock (?:my|our|the) account\b/g, 'i need account access')
       .replace(/\band (?:i|we) (?:will|can|am|are) /g, match => '. ' + match.slice(4))
-      .replace(/[,-]/g, ' ')
+      .replace(/[,\p{Pd}]/gu, ' ')
+    // Una retractación explícita cancela la promesa que acaba de hacerse.
+    if ((goal === 'investigate' || goal === 'update') &&
+      /\b(?:actually|on second thought|but) +(?:i|we) (?:wont|will not|cant|cannot)(?: +(?:do (?:it|that)|after all))?\s*[.!?]*$/.test(normalized.trim())) return false
     return normalized.split(/[.!?;\n]+|\bbut\b/).some(sentence => {
       const line = sentence.trim().replace(/\s+/g, ' ')
       if (!line) return false
+      if (context === 'reservation' && goal === 'nameNL') return /^(?:(?:op naam van|ik heet|mijn naam is|ik ben|de reservering staat op naam van) )?sam(?: alstublieft)?$/.test(line)
       if (goal.endsWith('NL')) return dutch(line, goal)
-      if (goal === 'blocker') return blocker(line)
+      if (goal === 'blocker') return blocker(line, context)
+      if (goal === 'apology') {
+        if (/\b(?:not|never) (?:really |very )?sorry\b/.test(line)) return false
+        if (/\b(?:sorry|apologies|apologi[sz]e) (?:about|for)\b/.test(line) &&
+          !/\b(?:wait|waiting|delay|delays|late|lateness|trouble|inconvenience|hold|taking so long|keeping you|took so long|that|this|it|mix up|confusion)\b/.test(line)) return false
+      }
       if (goal === 'apology' && /^(?:(?:i am|we are) )?(?:so |very |really )?sorry\b/.test(line)) return true
       if (/\b(?:no|not|never|dont|wont|cant|cannot|wouldnt|couldnt|shouldnt|didnt|isnt|arent|without|unable|refuse|maybe|perhaps|if|unless|instead of)\b/.test(line)) return false
+      if (context === 'logFile' && goal === 'logs' && !/\b(?:logs?|logfiles?|stack traces?|tracebacks?)\b/.test(line)) return false
       if (request) return requests(line, goal)
       if (goal === 'update' || goal === 'investigate') return followsThrough(line, goal)
-      return professional(line, goal)
+      return professional(line, goal, context)
     })
   }
 })(globalThis)

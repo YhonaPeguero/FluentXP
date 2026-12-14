@@ -4,9 +4,11 @@ const {stripTypeScriptTypes} = require('node:module')
 const vm = require('node:vm')
 
 const source = name => fs.readFileSync(__dirname + '/' + name, 'utf8')
-const js = stripTypeScriptTypes(source('campaign.ts'))
-const {missions, chunks, judge} = vm.runInNewContext(
-  source('matcher.js') + '\n' + js + '\n;({missions, chunks, judge})'
+const js = stripTypeScriptTypes(['campaign.ts', 'transfer.ts', 'story.ts'].map(source).join('\n'))
+const player = {decisions: [-1, -1, -1, -1, -1]}
+const {missions, chunks, judge, probes, missionOutcome, chapterIndex, storyClosed, storyText} = vm.runInNewContext(
+  source('matcher.js') + '\n' + js + '\n;({missions, chunks, judge, probes, missionOutcome, chapterIndex, storyClosed, storyText})',
+  {player, bi: pair => pair[0]}
 )
 const clean = item => {
   assert.equal(typeof item, 'string')
@@ -24,6 +26,15 @@ assert.deepEqual(Array.from(missions, m => m.lang), ['en', 'en', 'en', 'en', 'nl
 for (const [index, m] of missions.entries()) {
   for (const pair of [m.title, m.desc, m.location, m.role, m.outcome]) bilingual(pair)
   clean(m.name)
+  assert.equal(missionOutcome(m, -1), m.outcome)
+  if (m.outcomes) {
+    const choices = m.steps.find(step => step.kind === 'choice').options
+    assert.equal(m.outcomes.length, choices.length)
+    m.outcomes.forEach((outcome, decision) => {
+      bilingual(outcome)
+      assert.equal(missionOutcome(m, decision), outcome)
+    })
+  }
   assert.equal(m.art, index)
   assert(m.steps.length >= 5)
   assert.equal(m.steps.at(-1).kind, 'reply')
@@ -73,4 +84,32 @@ assert.equal(patterns.size, missions.length)
 assert.equal(goals.size, Object.keys(chunks).length)
 assert.equal(new Set(turns.map(s => s.line)).size, turns.length)
 assert.deepEqual(Array.from(missions[0].steps.at(-1).goals), ['receipt', 'investigate', 'update'])
+for (const key of goals) {
+  assert.equal(probes[key].length, 2)
+  for (const probe of probes[key]) {
+    bilingual(probe.task)
+    bilingual(probe.meaning)
+    clean(probe.line)
+    clean(probe.phon)
+  }
+}
+assert(judge('Sam', 'nameNL'))
+assert(judge(chunks.impact.say, 'impact', 'numbers'))
+assert.match(missionOutcome(missions[1], 1)[1], /still need access/)
+assert.match(missionOutcome(missions[4], 0)[1], /wait at the desk/)
+assert.match(missionOutcome(missions[4], 1)[1], /voucher/)
+assert.match(missionOutcome(missions[4], 2)[1], /map/)
+assert.equal(storyClosed(), false)
+const endings = new Set()
+for (const ferry of [0, 1, 2]) {
+  player.decisions = [2, 0, 1, ferry, -1]
+  assert.equal(chapterIndex(), 4)
+  assert.equal(storyClosed(), true)
+  endings.add(storyText(4)[0])
+  player.decisions[4] = 1
+  assert.equal(chapterIndex(), -1)
+  assert.equal(storyClosed(), true)
+  assert.equal(storyText(4)[0], storyText(5)[0])
+}
+assert.equal(endings.size, 3)
 console.log('Campaña verificada · %d misiones, %d turnos, %d expresiones', missions.length, turns.length, goals.size)

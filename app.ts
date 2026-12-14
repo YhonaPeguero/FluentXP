@@ -5,22 +5,25 @@ function refresh(){
     const replay=speech==='loading'||speech==='playing'
     speech='ended'
     drawTurn(true)
-    if(replay && player.voice && !popup && !result)speakLine(false)
+    if(replay && autoVoice() && !popup && !result)speakLine(false)
   } else victory()
 }
 function closePanel(){
   if(modal.open) modal.close()
   popup=''
   audio.stop()
-  if(pausedVoice&&screen==='play'&&player.voice&&!result)speakLine(false)
+  theme.sample(false)
+  if(pausedVoice&&screen==='play'&&autoVoice()&&!result)speakLine(false)
   pausedVoice=false
 }
 function interaction(action:string,n:number){
   if(action==='cc'||action==='translate'||action==='phon'){
+    if(action==='cc' && mutedVoice)return toast(tr('El texto sigue visible hasta que haya audio.','Captions stay on until audio is available.'))
     if(action==='cc')subtitles=!subtitles
     if(action==='translate')translated=!translated
     if(action==='phon')phonetics=!phonetics
-    if(step.kind==='listen'||action==='translate'||action==='phon')run.assisted=true
+    if((action==='cc' && subtitles && step.kind==='listen') ||
+      (action==='translate' && translated) || (action==='phon' && phonetics))run.assisted=true
     updateLine()
     save()
     return
@@ -46,6 +49,7 @@ function interaction(action:string,n:number){
   }
   if(action==='model'||action==='modelSlow')return speakLine(action==='modelSlow',true)
   if(action==='option' && step.options && step.feedback){
+    if(step.kind==='listen' && !run.heard && !textShown)return toast(tr('Espera al audio o activa los subtítulos.','Wait for audio or turn on captions.'))
     picked=n
     const correct=n===step.correct
     if(step.kind==='choice')run.decision=n
@@ -54,8 +58,8 @@ function interaction(action:string,n:number){
       drawInteraction()
       return
     }
-    const eligible=step.kind!=='listen'||run.heard||mutedVoice
-    resolveTurn(step.feedback[n],correct&&!run.assisted&&!run.miss&&eligible)
+    const eligible=step.kind!=='listen'||run.heard||textShown
+    resolveTurn(step.feedback[n],correct&&!run.assisted&&!run.miss&&eligible,correct)
     return
   }
   if(action==='word'||action==='undo'||action==='clear'){
@@ -87,8 +91,9 @@ function act(code:string){
   const [action,arg]=code.split(':')
   const n=Number(arg)
   if(['settings','why','stats','book','reset'].includes(action))return openPanel(action)
+  if(action==='music')return theme.toggle()
   if(action==='close')return closePanel()
-  if(action==='restartStory' && screen==='story' && chapterIndex()<0){
+  if(action==='restartStory' && screen==='story' && storyClosed()){
     player.decisions.fill(-1)
     player.storyRuns=missions.map(()=>emptyRun())
     player.promise=0
@@ -105,19 +110,20 @@ function act(code:string){
     story()
     return playOpening()
   }
-  if(action==='replayCall')return playOpening()
+  if(action==='replayCall')return playOpening(true)
+  if(action==='sample')return sampleVoice(arg==='nl'?'nl':'en')
   if(action==='promise'){
     player.promise=n
     answering=false
     return begin(job)
   }
   if(action==='erase'){
-    answering=false
+    pausedVoice=answering=false
     player=blank()
     localOK=true
     visit()
     closePanel()
-    audio.set(player.fx,player.ambient)
+    applyAudio()
     effects()
     return story()
   }
@@ -134,6 +140,11 @@ function act(code:string){
     return
   }
   if(action==='hear'||action==='slow'){
+    if(!player.voiceLevel){
+      const node=modal.querySelector('[data-do="'+code+'"]')
+      if(node)node.textContent=tr('Voz silenciada','Voice muted')
+      return
+    }
     const m=missionGoals.findIndex(gs=>gs.includes(arg))
     audio.speak(chunks[arg].say,goalLang(arg),m,action==='slow',s=>{
       if(s==='unavailable'){
@@ -161,7 +172,11 @@ function act(code:string){
     return home(list.find(x=>x.id!==job.id)||list[0])
   }
   if(action==='quick')return begin(recommend(player,Date.now(),true)[0])
-  if(action==='select')return home(jobMission(n))
+  if(action==='select'){
+    home(jobMission(n))
+    document.querySelector<HTMLButtonElement>('[data-do="start"]')?.focus({preventScroll:true})
+    return
+  }
   if(action==='start')return begin(job)
   if(action==='rate' && !lastRating){
     player.affinity[job.topic]=clip(player.affinity[job.topic]+n*2,-4,4)
@@ -174,33 +189,45 @@ function act(code:string){
 }
 document.addEventListener('click',event=>{
   const b=(event.target as Element).closest<HTMLButtonElement>('button[data-do]')
-  if(!b||b.disabled)return
+  if(!b||b.disabled)return theme.gesture()
   audio.unlock()
   const code=b.dataset.do!
   if(!/^(start|word|next|option|send|check)/.test(code))audio.fx('tap')
   act(code)
+  if(code!=='music')theme.gesture()
+})
+document.addEventListener('input',event=>{
+  const elem=event.target as HTMLInputElement
+  if(elem.dataset.level)adjustLevel(elem,false)
 })
 document.addEventListener('change',e=>{
   const elem=e.target as HTMLInputElement
+  if(elem.dataset.level)return adjustLevel(elem,true)
   const k=elem.dataset.pref
-  if(!k || !['ui','focus','language','length','quality','phon','voice','fx','ambient'].includes(k))return
+  if(!k || !['ui','focus','language','length','quality','phon','voice','fx','menuMusic'].includes(k))return
   ;(player as any)[k]=elem.type==='checkbox'?elem.checked:Number(elem.value)
+  applyAudio()
   audio.unlock()
-  audio.set(player.fx,player.ambient)
   if(k==='quality')effects()
   if(screen==='play'&&step.kind==='listen'&&(k==='voice'||k==='phon'))run.assisted=true
   if(k==='phon')phonetics=player.phon
   if(k==='voice'){
-    mutedVoice=!player.voice
+    mutedVoice=!autoVoice()
     if(mutedVoice)subtitles=true
+    else if(screen==='play'&&!result)pausedVoice=true
   }
   save()
-  if(screen==='home')home()
+  if(k==='fx'||k==='menuMusic'){
+    if(k==='fx' && player.fx)audio.fx('token')
+    return
+  }
+  if(screen==='home')home(['language','length','focus'].includes(k)?undefined:job)
   else refresh()
   if(k==='ui')openPanel('settings')
 })
 document.addEventListener('keydown',e=>{
   if(modal.open || e.isComposing || e.altKey || e.ctrlKey || e.metaKey)return
+  if(e.key==='Tab')theme.gesture()
   if(e.key==='Escape'&&screen!=='home')act(screen==='play'?'pause':'home')
   if(e.target===$('answer') && e.key==='Enter'&&!e.shiftKey){
     e.preventDefault()
@@ -221,6 +248,6 @@ if(typeof matchMedia==='function')matchMedia('(prefers-reduced-motion: reduce)')
 document.addEventListener('visibilitychange',effects)
 window.addEventListener('resize',effects)
 visit()
-audio.set(player.fx,player.ambient)
+applyAudio()
 if(player.story)story()
 else home()

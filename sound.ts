@@ -8,9 +8,11 @@ type SpeechRequest = {
   art: number
   slow: boolean
   volume: number
+  backup?: boolean
+  boundary?: (index: number) => void
 }
 interface SpeechProvider {
-  speak(request: SpeechRequest, report: (status: SpeechState) => void): void
+  speak(request: SpeechRequest, report: (status: SpeechState, duration?:number) => void): void
   stop(): void
 }
 interface RecognitionProvider {
@@ -27,18 +29,26 @@ interface ConversationProvider {
 }
 
 function deviceSpeech(): SpeechProvider {
-  const engine = window.speechSynthesis
+  let engine: SpeechSynthesis | undefined
+  try { engine = window.speechSynthesis } catch {}
   let active: SpeechSynthesisUtterance | null = null
   let timer: ReturnType<typeof setTimeout>
   let revision = 0
+  let onVoices: (() => void) | null = null
+
+  function clearPending() {
+    clearTimeout(timer)
+    if (onVoices) engine?.removeEventListener?.('voiceschanged',onVoices)
+    onVoices = null
+  }
 
   function stop() {
     revision++
-    clearTimeout(timer)
+    clearPending()
     if (!active) return
-    active.onstart = active.onend = active.onerror = null
+    active.onboundary = active.onstart = active.onend = active.onerror = null
     active = null
-    try { engine.cancel() } catch {}
+    try { engine?.cancel() } catch {}
   }
 
   function selectVoice(lang: SpokenLanguage, art: number) {
@@ -55,14 +65,15 @@ function deviceSpeech(): SpeechProvider {
       (/natural|enhanced|premium|neural/i.test(v.name) ? 5 : 0) +
       (v.lang.replace('_','-') === region ? 2 : 0) -
       (/compact|espeak|legacy/i.test(v.name) ? 3 : 0)
-    const voices = engine.getVoices().filter(v =>
+    const voices = engine!.getVoices().filter(v =>
       v.localService === true && v.lang.split(/[-_]/)[0].toLowerCase() === lang
     ).sort((a,b) => score(b)-score(a))
+    if (!voices.length) return
     const top = voices.filter(v => score(v) === score(voices[0]))
     return top[art % top.length]
   }
 
-  function speak(req: SpeechRequest, report: (status: SpeechState) => void) {
+  function speak(req: SpeechRequest, report: (status: SpeechState, duration?:number) => void) {
     stop()
     const id = revision
     let attempts = 0
@@ -73,13 +84,16 @@ function deviceSpeech(): SpeechProvider {
       report(result)
     }
     function start() {
-      if (id !== revision) return
+      if (id !== revision || active) return
+      clearPending()
       if (!engine || document.hidden || !req.text.trim()) return end('unavailable')
       try {
         const voice = selectVoice(req.lang, req.art)
         // Algunos navegadores entregan una lista vacía durante el arranque.
         if (!voice) {
-          if (++attempts > 8) return end('unavailable')
+          if (++attempts > (req.backup?1:8)) return end('unavailable')
+          onVoices = start
+          engine.addEventListener?.('voiceschanged',start)
           timer = setTimeout(start, 200)
           return
         }
@@ -91,11 +105,14 @@ function deviceSpeech(): SpeechProvider {
         line.volume = req.volume
         let started = false
         line.onstart = () => {
-          if (id !== revision) return
+          if (id !== revision || started) return
           started = true
           clearTimeout(timer)
           timer = setTimeout(() => end('unavailable'), 6500 + req.text.length * 195)
           report('playing')
+        }
+        line.onboundary = event => {
+          if (started && id===revision && event.name!=='sentence') req.boundary?.(event.charIndex)
         }
         line.onend = () => end(started ? 'ended' : 'unavailable')
         line.onerror = () => end('unavailable')
@@ -110,86 +127,109 @@ function deviceSpeech(): SpeechProvider {
   return { speak, stop }
 }
 
-function createGameAudio(voice: SpeechProvider) {
+declare const clips:Record<string,string>
+
+// Las pistas se decodifican únicamente si la voz instalada falla antes de empezar.
+function withClips(device:SpeechProvider,bank:Record<string,string>):SpeechProvider {
+  let track:HTMLAudioElement|undefined
+  let timeout:ReturnType<typeof setTimeout>
+  let revision=0
+  function stop(){
+    revision++
+    clearTimeout(timeout)
+    device.stop()
+    if(!track)return
+    track.onplaying=track.onended=track.onerror=null
+    track.pause()
+    track.removeAttribute('src')
+    track=undefined
+  }
+  function speak(req:SpeechRequest,report:(status:SpeechState,duration?:number)=>void){
+    stop()
+    const id=revision
+    const bytes=req.lang==='en' && Object.hasOwn(bank,req.text)?bank[req.text]:''
+    let started=false
+    function finish(state:'ended'|'unavailable'){
+      if(id!==revision)return
+      stop()
+      report(state)
+    }
+    device.speak({...req,backup:!!bytes},status=>{
+      if(id!==revision)return
+      if(status==='playing')started=true
+      if(status!=='unavailable' || started || !bytes || document.hidden)return report(status)
+      try{
+        const clip=new Audio()
+        track=clip
+        clip.volume=req.volume
+        clip.playbackRate=req.slow?.75:1
+        clip.preservesPitch=true
+        clip.onplaying=()=>{
+          if(id!==revision || started)return
+          started=true
+          clearTimeout(timeout)
+          const duration=Number.isFinite(clip.duration)?clip.duration*1000:0
+          timeout=setTimeout(()=>finish('unavailable'),Math.max(20000,duration/clip.playbackRate+4000))
+          report('playing',duration)
+        }
+        clip.onended=()=>finish(started?'ended':'unavailable')
+        clip.onerror=()=>finish('unavailable')
+        timeout=setTimeout(()=>finish('unavailable'),3500)
+        clip.src='data:audio/mpeg;base64,'+bytes
+        clip.play().catch(()=>finish('unavailable'))
+      }catch{finish('unavailable')}
+    })
+  }
+  return {speak,stop}
+}
+
+interface FaceMotion {
+  say(text: string, slow: boolean, duration?:number): void
+  boundary(index: number): void
+  stop(): void
+}
+
+function createGameAudio(voice: SpeechProvider, portrait: (id?:number) => FaceMotion | undefined) {
   let ctx: AudioContext | undefined
+  let pageAway = false
+  const inactive = () => pageAway || document.hidden
   let effects: GainNode
-  let space: GainNode
-  let sceneId = -1
-  let playingScene = -1
   let fxOn = true
-  let ambienceOn = false
-  let levels = [0.72, 0.52, 1]
+  let levels = [0.72, 1]
   let interrupted: (() => void) | null = null
-  let fadeOut = () => {}
   const clamp = (v: number) => Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0
+
+  // Un fallo de Web Audio no debe bloquear la navegación ni la síntesis de voz.
+  function discard() {
+    const failed = ctx
+    ctx = undefined
+    lastCue = -1
+    try { failed?.close().catch(() => {}) } catch {}
+  }
 
   function mix() {
     if (!ctx) return
-    const now = ctx.currentTime
-    effects.gain.setTargetAtTime(fxOn && !document.hidden ? levels[0] : 0, now, 0.012)
-    space.gain.setTargetAtTime(document.hidden ? 0 : levels[1] * (interrupted ? 0.18 : 1), now, 0.08)
-  }
-
-  function atmosphere() {
-    if (!ctx) return
-    const next = !document.hidden && ambienceOn ? sceneId : -1
-    if (playingScene === next) return
-    fadeOut()
-    fadeOut = () => {}
-    playingScene = next
-    if (next === -1) return
-    const engine = ctx
-    const now = engine.currentTime
-    // Acordes lentos con una ligera variación de amplitud, sin bucle de renderizado.
-    const chord = [
-      [146.83,220,369.99], [196,293.66,493.88], [123.47,185,293.66],
-      [174.61,261.63,392], [164.81,246.94,415.3]
-    ][next]
-    const layer = engine.createGain()
-    layer.gain.setValueAtTime(0, now)
-    layer.gain.setTargetAtTime(1, now, 0.7)
-    layer.connect(space)
-    const nodes: OscillatorNode[] = []
-    chord.forEach((hz,i) => {
-      const tone = engine.createOscillator()
-      const depth = engine.createGain()
-      tone.frequency.value = hz
-      depth.gain.value = [0.024,0.013,0.006][i]
-      tone.connect(depth).connect(layer)
-      if (i === 1) {
-        const swell = engine.createOscillator()
-        const range = engine.createGain()
-        swell.frequency.value = 0.063 + next * 0.014
-        range.gain.value = 0.008
-        swell.connect(range).connect(depth.gain)
-        swell.start()
-        nodes.push(swell)
-      }
-      tone.start()
-      nodes.push(tone)
-    })
-    fadeOut = () => {
-      const t = engine.currentTime
-      layer.gain.setTargetAtTime(0, t, 0.065)
-      nodes.forEach(node => node.stop(t + 0.4))
-    }
+    try {
+      const now = ctx.currentTime
+      const fxLevel = fxOn && !inactive() ? levels[0] : 0
+      // La señal de llamada y la voz pueden arrancar en el mismo fotograma.
+      effects.gain.setTargetAtTime(fxLevel * (interrupted ? 0.32 : 1),now,0.012)
+    } catch { discard() }
   }
 
   function unlock() {
-    if (document.hidden || (!fxOn && !ambienceOn)) return
+    if (inactive() || !fxOn) return
     try {
+      if (ctx?.state === 'closed') discard()
       if (!ctx) {
         const engine = new AudioContext()
-        effects = engine.createGain()
-        space = engine.createGain()
-        effects.connect(engine.destination)
-        space.connect(engine.destination)
         ctx = engine
+        effects = engine.createGain()
+        effects.connect(engine.destination)
         mix()
-        atmosphere()
       }
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {})
-    } catch {}
+      if (ctx && ['suspended','interrupted'].includes(ctx.state)) ctx.resume().catch(() => {})
+    } catch { discard() }
   }
   const motifs: Record<SoundCue,number[]> = {
     tap:[740], token:[554,831], call:[440,659,554], good:[523,659,784],
@@ -197,10 +237,12 @@ function createGameAudio(voice: SpeechProvider) {
   }
   let lastCue = -1
   function fx(event: SoundCue) {
-    if (!fxOn || document.hidden) return
+    if (!fxOn || inactive()) return
     unlock()
     if (!ctx) return
-    const engine = ctx
+    try { playCue(ctx,event) } catch { discard() }
+  }
+  function playCue(engine: AudioContext, event: SoundCue) {
     const now = engine.currentTime
     const short = event === 'tap' || event === 'token'
     if (short && now-lastCue < 0.045) return
@@ -225,41 +267,48 @@ function createGameAudio(voice: SpeechProvider) {
   function stop() {
     interrupted = null
     voice.stop()
+    portrait()?.stop()
     mix()
   }
-  function speak(text: string, lang: SpokenLanguage, art: number, slow: boolean, onState: (s: SpeechState) => void) {
+  function speak(text: string, lang: SpokenLanguage, art: number, slow: boolean, onState: (s: SpeechState,duration?:number) => void) {
     stop()
     interrupted = () => { stop(); onState('unavailable') }
     mix()
-    voice.speak({ text, lang, art, slow, volume: levels[2] }, status => {
+    const actor = portrait(art)
+    let playing = false
+    voice.speak({ text, lang, art, slow, volume: levels[1], boundary: actor?.boundary }, (status,duration) => {
+      if (status==='playing' || (status==='unavailable' && !playing)) actor?.say(text,slow,duration)
+      else if (status!=='loading') actor?.stop()
+      if (status==='playing') playing = true
       if (status === 'ended' || status === 'unavailable') {
         interrupted = null
         mix()
       }
-      onState(status)
+      onState(status,duration)
     })
   }
-  function set(fx: boolean, ambience: boolean) {
-    fxOn = fx
-    ambienceOn = ambience
-    mix()
-    atmosphere()
-  }
-  function scene(art: number) {
-    sceneId = Number.isInteger(art) && art >= 0 && art < 5 ? art : -1
-    atmosphere()
-  }
-  function volume(fx: number, ambience: number, speech: number) {
-    levels = [fx,ambience,speech].map(clamp)
+  function set(fx:boolean) {
+    fxOn=fx
     mix()
   }
-  document.addEventListener?.('visibilitychange', () => {
-    if (document.hidden) interrupted?.()
+  function volume(fx:number,speech:number){
+    levels=[fx,speech].map(clamp)
     mix()
-    atmosphere()
+  }
+  function visibility() {
+    if (inactive()) interrupted?.()
+    else if (ctx) unlock()
+    mix()
+  }
+  document.addEventListener?.('visibilitychange',visibility)
+  // Mantener el identificador de escena al restaurar desde la caché de navegación.
+  window.addEventListener('pagehide', () => {
+    pageAway = true
+    visibility()
   })
-  window.addEventListener('pagehide', () => { stop(); scene(-1) })
-  return { set, scene, volume, fx, speak, stop, unlock }
+  window.addEventListener('pageshow', () => {
+    pageAway = false
+    visibility()
+  })
+  return { set, volume, fx, speak, stop, unlock }
 }
-
-const audio = createGameAudio(deviceSpeech())
