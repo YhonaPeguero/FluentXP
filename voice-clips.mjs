@@ -1,3 +1,4 @@
+import content from './content.cjs'
 // Regenerar solo al editar los diálogos. Requiere FFmpeg con Flite y libmp3lame.
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -5,7 +6,7 @@ import { join } from 'node:path'
 import { execFileSync } from 'node:child_process'
 import { stripTypeScriptTypes } from 'node:module'
 import { runInNewContext } from 'node:vm'
-const src = ['campaign','transfer','story'].map(f=>readFileSync(f+'.ts','utf8')).join('\n')
+const src = [...content,'story'].map(f=>readFileSync(f+'.ts','utf8')).join('\n')
 const {missions,chunks,probes,openingLine,callbacks,mapExample}=runInNewContext(stripTypeScriptTypes(src)+`
   const job={m:0},player={story:true,promise:0}
   const callbacks=[1,2].map(p=>{player.promise=p;return storyStep({art:3}).line})

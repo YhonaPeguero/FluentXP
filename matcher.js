@@ -133,6 +133,51 @@
     return change || comparison
   }
 
+  // Comprueba la hora propuesta, no la hora original de la reunión.
+  function reschedule(line, context) {
+    const proposal = line.match(/^(?:(?:can|could|shall|may|would) (?:we|you|i) (?:please )?|lets |please |how about |what about )(?:(?:move|change|reschedule|push back|postpone|shift|delay)(?: (?:the |our |this |my )?(?:meeting|appointment|call|stand up|session|interview|demo|it|that))?|meet|talk|(?:have|do|make) (?:it|the meeting|our meeting|the call)) (.+)$/)
+    const alternative = line.match(/^(?:would|does|will) (.+?) (?:work|be ok|be better)(?: for you)?$/) ||
+      line.match(/^(?:how|what) about (.+)$/)
+    if (!proposal && !alternative) return false
+    const target = (proposal || alternative)[1].replace(/^from .+? to /, 'to ').replace(/^(?:to|for|until|till|at|on) /, '').replace(/^next (?=monday|tuesday|wednesday|thursday|friday|saturday|sunday)/, '')
+    if (/^(?:from|another|a different|later|earlier)\b|\b(?:meeting|call|appointment|session|interview|demo)\b/.test(target)) return false
+    if (context === 'threePM') return /^(?:(?:three|3)(?::00)?(?: ?pm| oclock| in the afternoon)?|15:00)(?: please| instead)?$/.test(target)
+    const when = 'at ' + target
+    return [day, clock, namedHour, duration].some(pattern => {
+      const match = pattern.exec(when)
+      return match && match.index <= 3
+    })
+  }
+
+  function conversation(line, goal, context) {
+    const prompt = line.replace(/^(?:(?:hi|hey|sorry|ok|okay|so|thanks|excuse me) )+/, '')
+    const request = prompt.replace(/^(?:would you mind |(?:can|could|would|will) you (?:please |kindly )?|please )/, '')
+    const asked = request !== prompt
+    switch (goal) {
+      case 'clarify':
+        return (asked && /^(?:(?:give|show|tell|send|share|giving|showing|sharing)(?: me| us)? (?:an? |one |some |another )?(?:simple |quick |real )?examples?|clarify|explain (?:that|this|it|what you mean))\b/.test(request)) ||
+          /^(?:(?:can|could|may) (?:i|we) (?:get|have|see)|do you have) (?:an? |another )?example\b|^what do you mean\b|^(?:an? )?example please$/.test(prompt)
+      case 'priority':
+        return /^(?:what|which)(?: (?:one|task|ticket|issue|bug|item|project))? (?:(?:should|do|can|must) (?:i|we) (?:do|start|work on|tackle|fix|finish|prioriti[sz]e|handle|pick up)(?: first| next| with|(?= please|$))|(?:comes|goes|is) first|(?:is|has|takes) (?:the |my |our )?(?:top |highest )?priority)\b/.test(prompt) ||
+          /^(?:whats (?:the |my |our )?(?:top |highest )?priority|what would you like me to do first|what do you want me to do first)\b/.test(prompt)
+      case 'handoff':
+        return (asked && /^(?:(?:take|taking) over(?= (?:the |this |that |my )?(?:ticket|issue|case|task|request|it|please|for me)\b|$)|(?:take|taking|handle|cover|own|pick up|manage) (?:the |my |this |that )?(?:ticket|task|issue|case|request|it)\b)/.test(request)) ||
+          /^(?:can|could|may) i (?:hand|pass|assign|transfer) (?:the |my |this )?(?:ticket|task|issue|case|it) (?:over )?to you\b/.test(prompt)
+      case 'repeatEN':
+        return (asked && /^(?:(?:repeat|repeating)(?: (?:it|that|this|your|the|what|please|yourself|more|again)\b|$)|(?:say|saying|read|go over) .+ (?:again|one more time|once more)\b)/.test(request)) ||
+          /^(?:one more time|once more|again|say (?:that|it) again|repeat (?:that|it)) please$/.test(prompt)
+      case 'review':
+        return asked && /^(?:review|reviewing|check|checking|look (?:at|over)|take a look at|give me feedback on|go over) (?:my |the |our |these |this )?(?:new |latest )?(?:changes?|code|pr|pull request|patch|fix|work|commit|branch|diff)\b/.test(request)
+      case 'reproduce':
+        return (/^how (?:can|do|could|should) (?:i|we|you)\b/.test(prompt) || (asked && /^(?:tell|show|explain|share|send|give|walk)\b/.test(request)) || /^what (?:are|were) the steps\b/.test(prompt)) &&
+          /\b(?:reproduce|replicate|recreate|trigger|make (?:it|this|that) happen|reproduction steps|steps to repro)\b/.test(prompt)
+      case 'reschedule': return reschedule(prompt, context)
+      case 'confirm':
+        return /^(?:(?:just )?to (?:double check|confirm|make sure) )?(?:(?:is|was) (?:that|this|it|everything|my understanding) (?:right|correct|accurate|ok|okay)|am i (?:right|correct)|did i (?:get|hear|understand) (?:that|it|you|this) (?:right|correctly)|(?:can|could|would|will) you (?:please )?(?:confirm|verify)|please confirm|do i understand (?:that|you|this) correctly)\b/.test(prompt)
+      default: return false
+    }
+  }
+
   function professional(line, goal, context) {
     switch (goal) {
       case 'past': return completed.test(line) && technicalNoun.test(line)
@@ -145,7 +190,7 @@
       case 'impact': return context === 'numbers' ? reportedDrop(line) : impact(line)
       case 'question': return question(line)
       case 'apology': return /\b(?:sorry|i (?:do )?apologi[sz]e|we (?:do )?apologi[sz]e|my apologies|our apologies|please accept (?:my|our) apolog(?:y|ies)|i regret (?:the|this))\b/.test(line) && !/\b(?:say|said|be|feel|are you|you are|youre|you should|to be) (?:really |very )?sorry\b/.test(line)
-      default: return false
+      default: return conversation(line, goal, context)
     }
   }
 

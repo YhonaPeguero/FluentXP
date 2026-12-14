@@ -61,7 +61,7 @@ function emptyRun(){
   return {step:0,score:0,independent:0,done:[] as string[],miss:false,assisted:false,heard:false,attempted:false,decision:-1}
 }
 const blank = () => ({
-  story:true,promise:0,storyRuns:missions.map(()=>emptyRun()),decisions:missions.map(()=>-1),
+  story:true,promise:0,storyRuns:missions.slice(0,seasonSize).map(()=>emptyRun()),decisions:missions.slice(0,seasonSize).map(()=>-1),
   ui:0,language:0,focus:0,length:0,quality:0,fx:true,menuMusic:true,voice:true,phon:false,
   fxLevel:72,ambientLevel:52,voiceLevel:100,
   likes:[1,1,0,0], affinity:[0,0,0,0],xp:0,starts:0,visits:0,lastDay:0,
@@ -70,10 +70,10 @@ const blank = () => ({
   recent:[] as string[], reviews:0, assistedReviews:0, yesterday:0, today:0, snooze:0, deferred:'', list:[] as number[]
 })
 type Profile = ReturnType<typeof blank>
-const homeTopics = [0,0,1,2,2]
+const homeTopics = [0,0,1,2,2,...workMissions.map(()=>0)]
 const topics:Bi[]=[['Tecnología','Tech'],['Carrera','Career'],['Viajes','Travel'],['Gaming','Gaming']]
 const goalLang = (k:string)=> k.endsWith('NL')?'nl':'en'
-const focusMap = [['logs','investigate','update','blocker','plan','past'],['role','question','impact','past'],['booking','apology','receipt','bookNL','nameNL','repeatNL','greetNL']]
+const focusMap = [['logs','investigate','update','blocker','plan','past','clarify','priority','handoff','repeatEN','review','reproduce','reschedule','confirm'],['role','question','impact','past'],['booking','apology','receipt','bookNL','nameNL','repeatNL','greetNL']]
 const missionGoals = missions.map(m=>Array.from(new Set(m.steps.flatMap(s=>s.goals||[]))))
 type PickJob = {id:string,m:number,k:string,v:number,topic:number,score:number,why:Bi}
 const jobMission = (m:number):PickJob => ({m,k:'',v:-1,id:'m'+m,topic:homeTopics[m],score:0,why:['Práctica libre','Free play']})
@@ -98,9 +98,9 @@ function recommend(p:Profile, now=Date.now(), quick=false):PickJob[] {
   if(!quick && p.length!==1) missions.forEach((m,i)=>{
     const j=jobMission(i),run=p.runs[i]
     const unfinished=run.step>0 || run.attempted
-    j.score=unfinished?165:p.wins[i]?12:82-i*6
-    if(!p.wins[i] && (!i||p.wins[i-1])) j.score+=16
-    if(p.focus && [1,1,2,3,3][i]===p.focus) {
+    j.score=unfinished?165:p.wins[i]?12:i>=seasonSize?74-(i-seasonSize):82-i*6
+    if(!p.wins[i] && (!i || (i!==seasonSize && p.wins[i-1]) || (i===seasonSize && p.wins.slice(0,4).every(Boolean)))) j.score+=16
+    if(p.focus && (i>=seasonSize?1:[1,1,2,3,3][i])===p.focus) {
       j.score+=57
       j.why=['Tu objetivo','Your goal']
     }
@@ -129,6 +129,12 @@ function recommend(p:Profile, now=Date.now(), quick=false):PickJob[] {
     add(j)
   }
   pool.sort((a,b)=>b.score-a.score)
+  // Al terminar de descubrir el catálogo, dar antes la segunda oportunidad pendiente.
+  if(pool[0]?.k && p.cards[pool[0].k].tries>1 && !pool.some(j=>j.k && !p.cards[j.k].tries)){
+    const waiting=pool.find(j=>j.k && p.cards[j.k].tries===1 && p.cards[j.k].due<=now &&
+      (j.id!==p.deferred || now>=p.snooze))
+    if(waiting)pool.unshift(...pool.splice(pool.indexOf(waiting),1))
+  }
   // Después de dos repasos con apoyo, ofrecer contenido nuevo sin ocultar lo pendiente.
   if(p.assistedReviews>=2 && pool[0]?.k && p.cards[pool[0].k].tries){
     const available=pool.filter(j=>j.id!==p.deferred || now>=p.snooze)

@@ -1,5 +1,5 @@
 let job:PickJob, screen='home', popup='', lastRating=0
-const cast=(j:PickJob)=>j.k?probes[j.k][j.v].art:j.m
+const cast=(j:PickJob)=>j.k?probes[j.k][j.v].art:missions[j.m].art
 const languageName=(lang:string)=>lang==='nl'?tr('Neerlandés','Dutch'):tr('Inglés','English')
 const titles:Bi[][]=[
   [['Fallo en','The 4:55'],['producción','PM Bug']],
@@ -12,25 +12,25 @@ function home(item?:PickJob){
   screen='home'
   if(player.story){player.story=false;save()}
   job=item||recommend(player)[0]
-  const j=job,i=j.m,q=!!j.k,m=missions[i],a=cast(j),character=missions[a]
+  const j=job,i=j.m,q=!!j.k,m=missions[i],a=cast(j),character=q?missions[a]:m
   const resume=!q&&(player.runs[i].step||player.runs[i].attempted)
-  const heading=q?[tr('Reto','Quick'),tr('rápido','challenge')]:titles[i].map(bi)
-  const done=player.wins.filter(Boolean).length
+  const heading=q?[tr('Reto','Quick'),tr('rápido','challenge')]:i>=seasonSize?[bi(m.title),m.name.split(' ')[0]]:titles[i].map(bi)
+  const done=player.wins.slice(0,seasonSize).filter(Boolean).length
 
-  const cards=missions.map((x,k)=>btn('select:'+k,`
+  const cards=missions.slice(0,seasonSize).map((x,k)=>btn('select:'+k,`
       <img alt="" decoding="async" loading="lazy" src="${artFiles[x.art]}">
       <span class="cardText"><small>${num(k+1)} · ${x.lang.toUpperCase()}${k===4?tr(' · Epílogo',' · Epilogue'):''}</small><strong>${bi(x.title)}</strong></span>
       ${player.wins[k]?icon('check'):''}`,(!q && i===k?'selected ':'')+'card',bi(x.title)+' · '+languageName(x.lang)+(player.wins[k]?tr(' · Completada',' · Completed'):''),!q && i===k)).join('')
   page(`<section class="lobby enter">
-    <div class="kicker"><i></i>${q?bi(topics[j.topic]):tr('Misión','Mission')+' '+num(i+1)}<u></u>${languageName(m.lang)} · ${m.lang==='en'?'A2':'A1'}</div>
-    <h1>${heading[0]}<br><em>${heading[1]}</em></h1>
+    <div class="kicker"><i></i>${q?bi(topics[j.topic]):i>=seasonSize?tr('En el trabajo','At work'):tr('Misión','Mission')+' '+num(i+1)}<u></u>${languageName(m.lang)} · ${m.lang==='en'?'A2':'A1'}</div>
+    <h1 class="${!q && i>=seasonSize?'officeTitle':''}">${heading[0]}<br><em>${!q && i>=seasonSize?tr('con ','with '):''}${heading[1]}</em></h1>
     <p class="deck">${q?bi(probes[j.k][j.v].task):bi(m.desc)}</p>
     <div class="row launch">${primary('start',resume?tr('Continuar','Resume'):q?tr('Aceptar reto','Take challenge'):player.wins[i]?tr('Repetir misión','Replay mission'):tr('Iniciar misión','Start mission'))}
       <span class="duration">${icon('clock')}${q?'1 min':'3–5 min'}</span></div>
     <div class="row extras">${btn('story',tr('Modo historia','Story mode'),'link storyLink')}${btn('swap',icon('repeat')+tr('Otra sugerencia','Another pick'),'link')}${btn('why',tr('¿Por qué?','Why?')+' ⓘ','link muted')}</div>
     </section>
     <aside class="identity"><small><i></i>${bi(character.role)}</small><strong>${character.name}</strong><span>${icon('pin')}${bi(character.location)}</span></aside>
-    <section class="chapters"><div class="rail"><span data-short="${done} / 5">${tr('Temporada 01','Season 01')} <b>/</b> ${done} ${tr('de','of')} 5</span>
+    <section class="chapters">${workLink()}<div class="rail"><span data-short="${done} / 5">${tr('Temporada 01','Season 01')} <b>/</b> ${done} ${tr('de','of')} 5</span>
       ${btn('quick',icon('bolt')+tr('Reto de 1 min','1 min challenge'),'link')}${btn('book',icon('book')+tr('Frases','Phrases'),'link')}</div>
       <div class="cards">${cards}</div></section>`,screen,a)
   if(!localOK)toast(storageWarning())
@@ -41,7 +41,7 @@ function explain(){
     tr('Has practicado esta intención '+c.tries+' veces. En la práctica reciente '+(c.grade===3?'la expresaste sin modelo.':'necesitaste apoyo.'),
        'You practiced this skill '+c.tries+' times. In recent practice, '+(c.grade===3?'you recalled it independently.':'you needed support.')):
     tr('Aún no has probado esta intención.','You haven’t tried this skill yet.')):
-    tr('Llevas '+player.runs[job.m].step+' de 6 turnos en este capítulo.','You are '+player.runs[job.m].step+' turns into this chapter.')
+    tr('Llevas '+player.runs[job.m].step+' de '+missions[job.m].steps.length+' turnos en esta misión.','You are '+player.runs[job.m].step+' turns into this mission.')
   return '<p>'+text+'</p><p>'+tr('La sugerencia combina tu objetivo, los temas que prefieres, errores recientes y tiempo desde la última práctica. Alterna contextos y reduce las repeticiones.','Your pick balances goals, preferred topics, recent mistakes and time since practice. It rotates contexts and limits repetition.')+'</p>'+btn('settings',tr('Ajustar preferencias','Edit preferences'),'soft')
 }
 function pickList(label:string,key:string,values:string[]){
@@ -82,8 +82,8 @@ function report(){
   }).join('')
   const awards=badges()
   return '<div class="rankbanner">'+icon('shield')+bi(ranks[rank])+' · '+player.xp+' XP</div>'+
-    row(tr('Objetivos sin pistas','Skills used independently'),free+' / 16')+bar(free,16)+
-    row(tr('Objetivos recordados tras 24 h','Recalled after 24 h'),retained+' / 16')+bar(retained,16)+'<div class="languages">'+byLanguage+'</div>'+
+    row(tr('Objetivos sin pistas','Skills used independently'),free+' / '+keys.length)+bar(free,keys.length)+
+    row(tr('Objetivos recordados tras 24 h','Recalled after 24 h'),retained+' / '+keys.length)+bar(retained,keys.length)+'<div class="languages">'+byLanguage+'</div>'+
     '<details class="rankHelp"><summary>'+tr('Cómo subir de rango','How to rank up')+'</summary><p class="note">'+tr('Ganas XP al practicar. Cumple primero 3 y luego 7 objetivos sin pistas. Para los últimos dos rangos, recuerda 3 y luego 8 tras 24 horas o más. Cuentan ambos idiomas.','Earn XP by practicing. Use 3 and then 7 skills without hints. For the last two ranks, recall 3 and then 8 skills after at least 24 hours. Both languages count.')+'</p></details>'+
     '<h3>'+tr('Resultados','Results')+'</h3>'+
     fmt.map((v,i)=>row(v,player.stats[i][1]?player.stats[i].join(' / '):'—')).join('')+
@@ -118,10 +118,10 @@ function openPanel(which:string){
   theme.sample(false)
   document.body.classList.remove('talk')
   const mark=which==='settings'?'gear':which==='stats'?'shield':which==='book'?'book':'target'
-  const title=which==='settings'?tr('Ajustes','Settings'):which==='stats'?tr('Mi progreso','My progress'):which==='book'?tr('Frases clave','Key phrases'):which==='reset'?tr('¿Borrar todo?','Reset everything?'):bi(job.why)
+  const title=which==='work'?tr('Inglés en el trabajo','English at work'):which==='settings'?tr('Ajustes','Settings'):which==='stats'?tr('Mi progreso','My progress'):which==='book'?tr('Frases clave','Key phrases'):which==='reset'?tr('¿Borrar todo?','Reset everything?'):bi(job.why)
   const reset='<p>'+tr('Se borrarán tus partidas, XP, repasos y preferencias de este navegador. Esta acción es permanente.','All saves, XP, reviews and preferences in this browser will be permanently removed.')+'</p>'+
     '<div class="row">'+primary('settings',tr('Cancelar','Cancel'))+btn('erase',tr('Sí, borrar','Reset everything'),'soft danger')+'</div>'
-  const body=which==='settings'?settings():which==='stats'?report():which==='book'?notebook():which==='reset'?reset:explain()
+  const body=which==='work'?workList():which==='settings'?settings():which==='stats'?report():which==='book'?notebook():which==='reset'?reset:explain()
   modal.innerHTML='<div class="modalhead"><h2 id="modalTitle">'+icon(mark)+title+'</h2>'+tool('close','close',tr('Cerrar','Close'))+'</div><div class="inside">'+body+'</div>'
   if(!modal.open){
     modal.showModal()
@@ -131,4 +131,20 @@ function openPanel(which:string){
     if(prior!==which)modal.scrollTop=0
     modal.querySelector?.<HTMLElement>(prior===which && restore?restore:'.modalhead button')?.focus()
   }
+}
+
+function workLink(){
+  const done=player.wins.slice(seasonSize).filter(Boolean).length
+  return btn('work',icon('target')+tr('Inglés en el trabajo','English at work')+
+    '<small>'+done+' / '+workMissions.length+'</small>'+icon('next'),'workLink')
+}
+function workList(){
+  const intro=tr('Elige una conversación. Cada una dura unos 3 minutos.','Pick a conversation. Each takes about 3 minutes.')
+  return '<p class="note">A2 · '+intro+'</p><div class="officeGrid">'+workMissions.map((m,n)=>{
+    const i=seasonSize+n
+    const run=player.runs[i]
+    const status=run.attempted || run.step?tr('Continuar','Resume')+' · '+(run.step+1)+'/'+m.steps.length:
+      player.wins[i]?icon('check')+tr('Repetir','Replay'):m.name.split(' ')[0]
+    return btn('office:'+n,'<img alt="" src="'+artFiles[m.art]+'"><small>'+status+'</small><strong>'+bi(m.title)+'</strong>','officeCard')
+  }).join('')+'</div>'
 }

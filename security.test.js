@@ -10,7 +10,7 @@ const text = name => read(name).toString('utf8')
 const html = text('FluentXP.html')
 const js = html.match(/<script>([\s\S]*?)<\/script>/)[1]
 const css = html.match(/<style>([\s\S]*?)<\/style>/)[1]
-const modules = ['campaign', 'transfer', 'adaptive', 'storage', 'sound', 'view', 'rig', 'gaze', 'portrait', 'articulation', 'expression', 'music', 'mixer', 'dashboard', 'story', 'play', 'app']
+const modules = [...require('./content.cjs'), 'adaptive', 'storage', 'sound', 'view', 'rig', 'gaze', 'portrait', 'articulation', 'expression', 'music', 'mixer', 'dashboard', 'story', 'play', 'app']
 const source = modules.map(name => stripTypeScriptTypes(text(name + '.ts'))).join('\n')
 
 test('CSP restrictiva antes de los recursos y hashes del contenido publicado', () => {
@@ -345,5 +345,41 @@ test('Ajustes agrupa controles únicos y expone preferencias en los dos idiomas'
     assert.equal(html.match(/type="range"/g).length, 3)
     assert.ok(html.includes(ui ? 'Auto-save on' : 'Guardado automático'))
     assert.ok(report().includes(ui ? 'How to rank up' : 'Cómo subir de rango'))
+  }
+})
+
+test('Las ocho situaciones de trabajo se completan sin modificar la historia', () => {
+  const a = session(JSON.stringify({ decisions: [2, -1, -1, -1, -1], promise: 1, voice: false }))
+  const dialog = a.get('dialog')
+  dialog.showModal = () => { dialog.open = true }
+  dialog.close = () => { dialog.open = false }
+  for (let n = 0; n < 8; n++) {
+    a.act('work')
+    assert.ok(dialog.innerHTML.includes('data-do="office:' + n + '"'))
+    a.act('office:' + n)
+    finishChapter(a, 5 + n, 0)
+    assert.equal(a.player.wins[5 + n], 1)
+  }
+  assert.equal(a.player.xp, 400)
+  assert.deepEqual([...a.player.decisions], [2, -1, -1, -1, -1])
+  assert.equal(a.player.promise, 1)
+  assert.equal(a.chapterIndex(), 1)
+  const b = session(a.writes.at(-1)[1])
+  assert.deepEqual([...b.player.wins], [...a.player.wins])
+  assert.equal(b.player.list[0], 12)
+  assert.equal(b.player.cards.repeatEN.tries > 0, true)
+})
+
+test('Los 16 retos laborales aceptan el modelo y se guardan en su propia habilidad', () => {
+  const a = session()
+  for (const k of ['priority','clarify','repeatEN','review','handoff','reproduce','reschedule','confirm']) {
+    for (const variant of [0, 1]) {
+      a.begin(a.jobProbe(k, variant))
+      a.get('answer').value = a.chunks[k].say
+      a.act('send')
+      a.act('next')
+      assert.equal(a.get('body').dataset.mode, 'win', k)
+    }
+    assert.equal(a.player.cards[k].tries, 2)
   }
 })

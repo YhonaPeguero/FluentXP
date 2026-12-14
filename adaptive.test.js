@@ -18,7 +18,7 @@ for (const fixture of scenarios(engine)) {
   })
 }
 
-test('Los 32 retos tienen diálogo, traducciones, guía y una misión válida', () => {
+test('Los 48 retos tienen diálogo, traducciones, guía y una misión válida', () => {
   const seen = new Set()
   for (const k of keys) {
     assert(probes[k].length >= 2)
@@ -32,7 +32,7 @@ test('Los 32 retos tienen diálogo, traducciones, guía y una misión válida', 
       assert(missions[art] && topic >= 0 && topic < 4)
     }
   }
-  assert.equal(seen.size, 32)
+  assert.equal(seen.size, 48)
 })
 
 test('La interfaz y la preferencia de idioma meta son independientes', () => {

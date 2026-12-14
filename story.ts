@@ -55,7 +55,7 @@ function story(){
   save()
   const current=chapterIndex()
   const end=current<0
-  const i=end?missions.length:current
+  const i=end?seasonSize:current
   job=jobMission(end?0:i)
   const resume=!end && (player.storyRuns[i].attempted || player.storyRuns[i].step>0)
   const finale=i===epilogueIndex && !resume
@@ -83,8 +83,9 @@ function story(){
     <div class="row actions">${action}</div>
     <div class="row exits">${end||finale?btn('restartStory',tr('Volver a jugar la historia','Replay story'),'link'):btn('home',tr('Práctica libre','Free play'),'link')}
     ${prompt?btn('replayCall',icon('repeat')+tr('Escuchar','Listen'),'link'):''}</div>
-    <div class="filmstrip" aria-hidden="true">${missions.slice(0,epilogueIndex).map((m,k)=>'<b class="'+(player.decisions[k]>=0?'done':i===k?'now':'')+'"></b>').join('')}</div>
-    </section>${projection(finale?missions.length:i)}`,screen,incoming||finale?3:i)
+    ${prompt?'':workLink()}
+    <div class="filmstrip"  aria-hidden="true">${missions.slice(0,epilogueIndex).map((m,k)=>'<b class="'+(player.decisions[k]>=0?'done':i===k?'now':'')+'"></b>').join('')}</div>
+    </section>${projection(finale?seasonSize:i)}`,screen,incoming||finale?3:i)
   if(!localOK)toast(storageWarning())
 }
 

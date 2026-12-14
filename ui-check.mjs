@@ -1,3 +1,4 @@
+import content from './content.cjs'
 // Genera una página local de pruebas aislada. La copia del juego conserva su política CSP.
 // Para no tocar una partida existente, abrir el archivo de prueba en un perfil nuevo.
 import {readFileSync,writeFileSync} from 'node:fs'
@@ -5,7 +6,7 @@ import {stripTypeScriptTypes} from 'node:module'
 import vm from 'node:vm'
 import {createHash} from 'node:crypto'
 const read=n=>readFileSync(n,'utf8')
-const {missions,chunks,probes}=vm.runInNewContext(stripTypeScriptTypes(read('campaign.ts')+'\n'+read('transfer.ts'))+'\n;({missions,chunks,probes})')
+const {missions,chunks,probes}=vm.runInNewContext(stripTypeScriptTypes(content.map(name=>read(name+'.ts')).join('\n'))+'\n;({missions,chunks,probes})')
 const routes=missions.map(m=>m.steps.map(s=>s.options?['option:'+s.correct]:s.parts?[...s.parts.map((_,i)=>'word:'+i),'check']:[s.goals.map(k=>chunks[k].say).join(' '),'send']))
 function test(routes,keys,models){
   const trace={turns:0,missions:0,challenges:0,maxOverflow:0,ms:0}
@@ -34,9 +35,14 @@ function test(routes,keys,models){
     if(voice.checked)voice.click()
     tap('close')
     for(const [i,route] of routes.entries()){
-      tap('select:'+i)
       const t=performance.now()
-      tap('start')
+      if(i<5){
+        tap('select:'+i)
+        tap('start')
+      }else{
+        tap('work')
+        tap('office:'+(i-5))
+      }
       check()
       times.push(performance.now()-t)
       for(const [index,commands] of route.entries()){

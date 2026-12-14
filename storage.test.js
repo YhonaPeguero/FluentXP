@@ -4,7 +4,7 @@ const { readFileSync } = require('node:fs')
 const { stripTypeScriptTypes } = require('node:module')
 const { runInNewContext } = require('node:vm')
 
-const source = ['campaign','transfer','adaptive','storage'].map(file =>
+const source = [...require('./content.cjs'),'adaptive','storage'].map(file =>
   stripTypeScriptTypes(readFileSync(__dirname+'/'+file+'.ts','utf8'))
 ).join('\n')
 

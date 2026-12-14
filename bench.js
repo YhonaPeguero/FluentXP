@@ -5,7 +5,7 @@ const {performance} = require('node:perf_hooks')
 const vm = require('node:vm')
 
 function loadEngine() {
-  const source = ['campaign', 'transfer', 'adaptive'].map(file =>
+  const source = [...require('./content.cjs'), 'adaptive'].map(file =>
     stripTypeScriptTypes(readFileSync(__dirname + '/' + file + '.ts', 'utf8'))
   ).join('\n')
   return vm.runInNewContext(source + `

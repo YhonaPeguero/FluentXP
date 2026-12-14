@@ -4,7 +4,7 @@ const {stripTypeScriptTypes} = require('node:module')
 const vm = require('node:vm')
 
 const source = name => fs.readFileSync(__dirname + '/' + name, 'utf8')
-const js = stripTypeScriptTypes(['campaign.ts', 'transfer.ts', 'story.ts'].map(source).join('\n'))
+const js = stripTypeScriptTypes([...require('./content.cjs').map(n=>n+'.ts'), 'story.ts'].map(source).join('\n'))
 const player = {decisions: [-1, -1, -1, -1, -1]}
 const {missions, chunks, judge, probes, missionOutcome, chapterIndex, storyClosed, storyText} = vm.runInNewContext(
   source('matcher.js') + '\n' + js + '\n;({missions, chunks, judge, probes, missionOutcome, chapterIndex, storyClosed, storyText})',
@@ -22,7 +22,7 @@ const bilingual = pair => {
 const patterns = new Set()
 const goals = new Set()
 const turns = []
-assert.deepEqual(Array.from(missions, m => m.lang), ['en', 'en', 'en', 'en', 'nl'])
+assert.deepEqual(Array.from(missions.slice(0,5), m => m.lang), ['en', 'en', 'en', 'en', 'nl'])
 for (const [index, m] of missions.entries()) {
   for (const pair of [m.title, m.desc, m.location, m.role, m.outcome]) bilingual(pair)
   clean(m.name)
@@ -35,12 +35,14 @@ for (const [index, m] of missions.entries()) {
       assert.equal(missionOutcome(m, decision), outcome)
     })
   }
-  assert.equal(m.art, index)
+  if(index<5) assert.equal(m.art, index)
+  else { assert.equal(m.lang,'en'); assert.equal(m.name,missions[m.art].name) }
   assert(m.steps.length >= 5)
   assert.equal(m.steps.at(-1).kind, 'reply')
   const route = m.steps.map(s => s.kind)
   patterns.add(route.join(','))
-  assert.equal(new Set(route).size, 4)
+  if(index<5)assert.equal(new Set(route).size, 4)
+  else for(const kind of ['listen','choice','reply']) assert(route.includes(kind))
   for (const s of m.steps) {
     turns.push(s)
     clean(s.line)
@@ -80,7 +82,9 @@ for (const [index, m] of missions.entries()) {
     }
   }
 }
-assert.equal(patterns.size, missions.length)
+assert.equal(missions.length,13)
+assert.equal(new Set(missions.slice(0,5).map(m=>m.steps.map(s=>s.kind).join(','))).size,5)
+assert(patterns.size>=6)
 assert.equal(goals.size, Object.keys(chunks).length)
 assert.equal(new Set(turns.map(s => s.line)).size, turns.length)
 assert.deepEqual(Array.from(missions[0].steps.at(-1).goals), ['receipt', 'investigate', 'update'])

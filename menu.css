@@ -107,3 +107,32 @@ html:has(dialog[open]){overflow:hidden}
   dialog .modalhead{padding-block:6px}
   .sections{margin-bottom:4px}
 }
+.workLink{display:flex;gap:10px;padding:10px 14px;border:1px solid #82dfd760;color:var(--cool);background:#061c28ec;border-radius:7px;margin-bottom:12px}
+.workLink small{font:700 12px var(--mono);color:white;white-space:nowrap}
+.workLink .next{margin-left:auto}
+.workLink:hover{border-color:var(--cool)}
+.officeTitle{font-size:clamp(40px,5.3vw,90px);line-height:1;overflow-wrap:anywhere}
+dialog[data-panel=work]{width:min(690px,calc(100vw - 24px))}
+dialog[data-panel=work] .note{margin:0 0 15px}
+.officeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.officeCard{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:start;gap:6px;flex-direction:column;min-height:102px;padding:14px;text-align:left;border:1px solid var(--line);border-radius:8px}
+.officeCard img,.officeCard:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:76% 30%;z-index:-2}
+.officeCard:before{content:"";z-index:-1;background:linear-gradient(90deg,#031321fa,#061323c9 55%,#03152415)}
+.officeCard small{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--cool)}
+.officeCard .icon{width:15px;height:15px}
+.officeCard strong{max-width:70%;font-size:23px;line-height:1.08}
+.officeCard:hover{border-color:var(--cool)}
+@media(max-width:540px){
+  .workLink{width:100%;gap:7px;padding:9px;font-size:14px}
+  .officeGrid{gap:8px}
+  .officeCard{min-height:108px;padding:10px;justify-content:flex-end}
+  .officeCard:before{background:linear-gradient(0deg,#031321 0%,#031321b8 56%,#03132108)}
+  .officeCard img{object-position:78% 28%}
+  .officeCard strong{font-size:19px;max-width:100%}
+  .officeCard small{font-size:11px;letter-spacing:.03em}
+}
+@media(max-width:370px){
+  dialog[data-panel=work] .modalhead h2{font-size:24px;gap:6px}
+  .officeCard{padding:8px;min-height:100px}
+  .officeCard strong{font-size:17px}
+}

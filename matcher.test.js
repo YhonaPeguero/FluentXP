@@ -241,4 +241,41 @@ const transferPairs = [
   ['nameNL','Op naam van Sam, alstublieft.','Ik heet Peter.','reservation'],
   ['repeatNL','Kunt u het herhalen?','Ik herhaal het.']]
 for (const [goal, yes, no, context] of transferPairs) cases(goal, [yes], [no], context)
+cases('clarify', [
+  'Could you give me an example?', 'Can you show us a simple example?', 'An example, please.',
+  'Can I have an example?', 'Please explain what you mean.', 'What do you mean by that?'
+], ['I gave you an example.', 'This is an example.', 'Could you send my ticket?', 'Do not give me an example.'])
+cases('priority', [
+  'Which task should I do first?', 'What should I work on first?', 'Which ticket comes first?',
+  'What’s our top priority?', 'What should I start with?', 'Which one has the highest priority?'
+], ['I finished my first task.', 'What time is it?', 'I have a priority.', 'What should I do about it?'])
+cases('handoff', [
+  'Can you take over the ticket?', 'Would you mind taking over this issue?', 'Could you handle my ticket?',
+  'Can I assign this task to you?', 'Please take over.', 'Could you pick up this case?'
+], ['I will take over the ticket.', 'Could you review the ticket?', 'Can you take over the world?', 'Do not take over.'])
+cases('repeatEN', [
+  'Could you repeat that, please?', 'Sorry, can you say it again?', 'Please repeat the last part.',
+  'One more time, please.', 'Would you mind repeating that?', 'Could you go over that once more?'
+], ['I will repeat that.', 'Can you repeat a task?', 'Please do not repeat that.', 'I heard you.'])
+cases('review', [
+  'Could you review my changes?', 'Can you check my code?', 'Please take a look at my PR.',
+  'Would you mind reviewing the patch?', 'Could you give me feedback on this pull request?', 'Would you look over my fix?'
+], ['I reviewed the code.', 'Can you change the code?', 'I need to check my code.', 'Can you review the menu?'])
+cases('reproduce', [
+  'How can I reproduce the issue?', 'How do we replicate this bug?', 'What are the steps to reproduce it?',
+  'Could you show me how to recreate the error?', 'Can you share the steps to reproduce it?', 'How can I make it happen again?'
+], ['I can reproduce it.', 'Can you reproduce the bug?', 'How can I fix it?', 'I failed to reproduce it.'])
+cases('reschedule', [
+  'Would three work for you?', 'What about next Friday?', 'Can we move the meeting to three?', 'Could we reschedule for Friday?', 'Can we meet at 15:30?',
+  'Please move our call from two to four.', 'Let’s meet tomorrow.', 'Can we move it to 3 p.m.?'
+], ['Can we move the meeting?', 'Can we move it to another time?', 'Can we meet later?', 'Can we move the meeting from 3?',
+  'Can we move the Friday meeting?', 'Can we move it to 25:80?', 'The meeting starts at three.', 'Can we move the desk to three?', 'Can we cancel the meeting on Friday?'])
+cases('confirm', [
+  'Just to confirm, is that correct?', 'Is that right?', 'Could you confirm this?', 'Did I get that right?',
+  'Am I correct?', 'Just to double-check, did I understand you correctly?'
+], ['That is correct.', 'I confirm it.', 'I think I am right.', 'What is correct?'])
+
+cases('reschedule', ['Can we meet at 3?', 'Can we move it from two to three?', 'How about 3 pm?'], [
+  'Can we move it from three to four?', 'Can we meet at four?', 'How about 3:30?'
+], 'threePM')
 console.log(count + ' comprobaciones superadas')

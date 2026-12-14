@@ -39,10 +39,10 @@ function badges():Bi[]{
   const b:Bi[]=[]
   if(player.wins.some(Boolean)) b.push(['Primera señal','First signal'])
   if(player.stats[0][0]>=3)b.push(['Oído fino','Sharp ear'])
-  if(player.best.some(n=>n===6))b.push(['Turno perfecto','Perfect shift'])
-  if(player.wins[4] && player.wins.slice(0,4).some(Boolean))b.push(['Dos idiomas','Two languages'])
+  if(player.best.some((n,i)=>n===missions[i].steps.length))b.push(['Turno perfecto','Perfect shift'])
+  if(player.wins[4] && player.wins.some((win,i)=>win && missions[i].lang==='en'))b.push(['Dos idiomas','Two languages'])
   if(mastery().retained)b.push(['De memoria','From memory'])
-  if(player.wins.every(Boolean))b.push(['Fin de temporada','Season complete'])
+  if(player.wins.slice(0,seasonSize).every(Boolean))b.push(['Fin de temporada','Season complete'])
   return b
 }
 function hud(){

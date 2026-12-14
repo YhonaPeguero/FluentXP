@@ -50,7 +50,7 @@ function restore(raw:string|null){
     restoreRuns(p.storyRuns,data.storyRuns)
     missions.forEach((_,i)=>{
       p.wins[i]=bounded(data.wins?.[i])
-      p.best[i]=bounded(data.best?.[i],6)
+      p.best[i]=bounded(data.best?.[i],missions[i].steps.length)
     })
     for(const k of keys){
       const c=p.cards[k],a=data.cards?.[k]
@@ -78,7 +78,7 @@ function restore(raw:string|null){
     const ids=keys.concat(missions.map((_,i)=>'m'+i))
     p.recent=Array.isArray(data.recent)?data.recent.filter((s:string)=>ids.includes(s)).slice(0,4):[]
     p.deferred=ids.includes(data.deferred)?data.deferred:''
-    p.list=Array.isArray(data.list)?data.list.slice(0,20).map((i:number)=>bounded(i,4)):[]
+    p.list=Array.isArray(data.list)?data.list.slice(0,20).map((i:number)=>bounded(i,missions.length-1)):[]
     return p
   } catch {return blank()}
 }

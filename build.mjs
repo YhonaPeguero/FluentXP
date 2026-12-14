@@ -1,10 +1,11 @@
+import content from './content.cjs'
 import { readFileSync as read, writeFileSync as write } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { stripTypeScriptTypes } from 'node:module'
 const file = p => read(p,'utf8')
 const hash = v => "'sha256-"+createHash('sha256').update(v).digest('base64')+"'"
 const imgs = ['scene','panel0','panel1','panel2','panel3'].map(p=>'data:image/webp;base64,'+read(p+'.webp').toString('base64'))
-const modules = ['campaign','transfer','adaptive','storage','sound','view','rig','gaze','portrait','articulation','expression','music', 'mixer','dashboard','story','play','app']
+const modules = [...content,'adaptive','storage','sound','view','rig','gaze','portrait','articulation','expression','music', 'mixer','dashboard','story','play','app']
 const source = modules.map(name=>stripTypeScriptTypes(file(name+'.ts'))).join('\n')
 const clips = JSON.stringify(JSON.parse(file('voice-clips.json'))).replaceAll('<','\\u003c')
 const js = "(()=>{\n'use strict'\n"+file('matcher.js')+'\nconst artFiles='+JSON.stringify(imgs)+'\nconst themeSource='+JSON.stringify('data:audio/mpeg;base64,'+read('marea.mp3').toString('base64'))+'\nconst clips='+clips+'\n'+source+'\n})()'

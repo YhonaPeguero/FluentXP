@@ -1,7 +1,7 @@
 <div align="center">
   <img src="favicon.svg" width="64" height="64" alt="">
   <h1>FluentXP</h1>
-  <p><strong>Four chapters. An optional Dutch epilogue. What would you say?</strong></p>
+  <p><strong>12 English missions. An optional Dutch epilogue. What would you say?</strong></p>
   <p>
     <a href="https://fluentxp.vercel.app/"><strong>Play FluentXP ↗</strong></a>
     &nbsp; · &nbsp; <a href="#english">English</a>
@@ -22,6 +22,10 @@ In FluentXP, you practice workplace English **(A2)** and beginner Dutch **(A1)**
   <img src="docs/screenshots/call.webp" width="76%" alt="The Interview — Noor asks what you do. Type your introduction in English.">
   <img src="docs/screenshots/story-mobile.webp" width="21.9%" alt="Alex waits for your first decision on mobile.">
 </p>
+
+### English at work
+
+Select **English at work** from the opening screen or Free play. Eight independent, five-turn calls let you practice a daily standup, unclear requirements, competing priorities, a shift handoff, code review, reproducing a bug, rescheduling and confirming next steps. Progress is saved separately from the story.
 
 ### Season 01
 
@@ -68,6 +72,10 @@ Open the rebuilt `FluentXP.html` in your browser. The [learning engine notes](MO
 **El último ferry** empieza a las 4:55 de la tarde. A Alex le cobraron dos veces por una habitación. Tu supervisora llama por la otra línea. ¿Le pides a Alex que espere o prometes devolverle la llamada?
 
 En FluentXP practicas inglés profesional **(A2)** y neerlandés básico **(A1)** en conversaciones cortas. Escucha a quien te llama, di tu respuesta en voz alta y luego elige, arma o escribe la frase. El juego evalúa las respuestas escritas. El micrófono permanece apagado.
+
+### Inglés en el trabajo
+
+Abre **Inglés en el trabajo** desde el inicio o la práctica libre. Elige entre ocho llamadas de cinco turnos para practicar la reunión diaria, aclarar requisitos, negociar prioridades, entregar un turno, solicitar una revisión de código, reproducir un fallo, mover una reunión y confirmar acuerdos. Puedes retomarlas sin alterar la historia.
 
 ### Temporada 01
 

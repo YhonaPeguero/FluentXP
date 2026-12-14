@@ -9,6 +9,7 @@ const goals=()=>step.goals||[]
 const remaining=()=>goals().filter(k=>!run.done.includes(k))
 const exampleFor=(k:string)=>job.k==='blocker' && job.v===1?mapExample:chunks[k]
 function contextFor(k:string){
+  if(!job.k && k==='reschedule')return 'threePM'
   if(k==='logs')return 'logFile'
   if(k==='blocker' && job.k)return job.v===1?'map':'access'
   if(!job.k && k==='impact' && job.m===2)return 'numbers'
@@ -110,7 +111,7 @@ function updateLine(){
   }
 }
 function drawTurn(preserveInput=false){
-  const i=run.step,m=mission,a=speaker(),p=missions[a],count=job.k?1:m.steps.length
+  const i=run.step,m=mission,a=speaker(),p=job.k || step.art!==undefined?missions[a]:m,count=job.k?1:m.steps.length
   const who=step.name||p.name,role=step.role||p.role
   const label=job.k?bi(topics[job.topic]):bi(m.title)
   const title=step.kind==='listen'?tr('Escucha','Listen'):step.kind==='choice'?tr('Decide','Decide'):step.kind==='order'&&!advanced?tr('Ordena','Build'):tr('Responde','Respond')
@@ -208,7 +209,7 @@ function assessReply(manual=false){
   const input=$('answer') as HTMLTextAreaElement
   const value=input.value.trim()
   if(!value&&!manual){input.focus();return}
-  if(!manual && mission.lang==='en' && /^(?:sorry[ ,]*)?(?:(?:can|could|would) you (?:please )?(?:repeat (?:that|it)|say that again|speak more slowly)|pardon|come again)[?.! ]*$/i.test(value)){
+  if(!manual && !remaining().includes('repeatEN') && mission.lang==='en' && /^(?:sorry[ ,]*)?(?:(?:can|could|would) you (?:please )?(?:repeat (?:that|it)|say that again|speak more slowly)|pardon|come again)[?.! ]*$/i.test(value)){
     input.value=''
     feedback=['Buena aclaración. Escucha de nuevo.','Good clarification. Listen again.']
     allowOverride=false
@@ -219,7 +220,8 @@ function assessReply(manual=false){
   const accepted=manual?remaining().slice(0,1):remaining().filter(k=>judge(value,k,contextFor(k)))
   if(!accepted.length){
     const k=remaining()[0]
-    const msg:Bi=contextFor(k)==='numbers'?['Indica cuántos errores había antes y cuántos quedan. Usa “from … to …”.','Give the starting and ending error counts. Use “from … to …”.']:
+    const msg:Bi=contextFor(k)==='threePM'?['Recuerda a qué hora está libre Noor. Propón mover la reunión a esa hora.','Remember when Noor is free. Ask to move the meeting to that time.']:
+      contextFor(k)==='numbers'?['Indica cuántos errores había antes y cuántos quedan. Usa “from … to …”.','Give the starting and ending error counts. Use “from … to …”.']:
       contextFor(k)==='reservation'?['Mira el nombre de la reserva. Puedes decir solo el nombre.','Check the booking name. Just the name is enough.']:
       contextFor(k)==='map'?['Menciona el mapa o los archivos que necesitas.','Mention the map or the files you need.']:
       k==='logs'?['¿Qué archivo debe enviarte? Pide los registros del fallo.','Which file do you need? Ask for the error logs.']:
@@ -311,7 +313,7 @@ function victory(){
     <div class="row prizes">${reward}</div>${reminder}
     <div class="row taste"><span>${tr('¿Más de este tema?','More of this topic?')}</span>${btn('rate:1',tr('Sí','Yes'),lastRating===1?'pill active':'pill')}${btn('rate:-1',tr('Menos','Less'),lastRating===-1?'pill active':'pill')}</div>
     ${short?'<p class="note">'+tr('Buen momento para descansar. Tu progreso está guardado.','A good time for a break. Progress saved.')+'</p>':''}
-    <div class="row">${job.k?primary('home',tr('Volver al inicio','Back home')):primary('story',!player.story?tr('Modo historia','Story mode'):storyClosed()?tr('Ver desenlace','See ending'):tr('Siguiente capítulo','Next chapter'))}
+    <div class="row">${job.k?primary('home',tr('Volver al inicio','Back home')):job.m>=seasonSize?primary('work',tr('Más situaciones','More situations')):primary('story',!player.story?tr('Modo historia','Story mode'):storyClosed()?tr('Ver desenlace','See ending'):tr('Siguiente capítulo','Next chapter'))}
       ${job.k?'':btn('home',tr('Práctica libre','Free play'),'link')}${btn('stats',tr('Mi progreso','My progress'),'soft')}</div>
     </section>`,screen,speaker())
 }

@@ -102,14 +102,25 @@ function act(code:string){
     modal.scrollTop=0
     return
   }
+  if(action==='work')return openPanel('work')
+  if(action==='office' && popup==='work' && workMissions[n]){
+    closePanel()
+    player.story=false
+    answering=false
+    return begin(jobMission(seasonSize+n))
+  }
   if(action==='music')return theme.toggle()
   if(action==='close')return closePanel()
   if(action==='restartStory' && screen==='story' && storyClosed()){
     player.decisions.fill(-1)
-    player.storyRuns=missions.map(()=>emptyRun())
+    player.storyRuns=missions.slice(0,seasonSize).map(()=>emptyRun())
     player.promise=0
     answering=false
     return story()
+  }
+  if(action==='pause' && !job.k && job.m>=seasonSize){
+    home(job)
+    return openPanel('work')
   }
   if(action==='pause')return act(player.story && !job.k?'story':'home')
   if(action==='story'){
