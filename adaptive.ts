@@ -57,6 +57,7 @@ function emptyRun(){
   return {step:0,score:0,independent:0,done:[] as string[],miss:false,assisted:false,heard:false,attempted:false,decision:-1}
 }
 const blank = () => ({
+  story:true,promise:0,storyRuns:missions.map(()=>emptyRun()),decisions:missions.map(()=>-1),
   ui:0,language:0,focus:0,length:0,quality:0,fx:true,ambient:false,voice:true,phon:false,
   likes:[1,1,0,0], affinity:[0,0,0,0],xp:0,starts:0,visits:0,lastDay:0,
   runs:missions.map(()=>emptyRun()), wins:missions.map(()=>0), best:missions.map(()=>0),
@@ -70,7 +71,7 @@ const goalLang = (k:string)=> k.endsWith('NL')?'nl':'en'
 const focusMap = [['logs','investigate','update','blocker','plan','past'],['role','question','impact','past'],['booking','apology','receipt','bookNL','nameNL','repeatNL','greetNL']]
 const missionGoals = missions.map(m=>Array.from(new Set(m.steps.flatMap(s=>s.goals||[]))))
 type PickJob = {id:string,m:number,k:string,v:number,topic:number,score:number,why:Bi}
-const jobMission = (m:number):PickJob => ({m,k:'',v:-1,id:'m'+m,topic:homeTopics[m],score:0,why:['Historia','Story']})
+const jobMission = (m:number):PickJob => ({m,k:'',v:-1,id:'m'+m,topic:homeTopics[m],score:0,why:['Práctica libre','Free play']})
 function jobProbe(k:string,v:number):PickJob {
   return {m:missionGoals.findIndex(gs=>gs.includes(k)),k,v,id:k,topic:probes[k][v].topic,score:0,why:['Reto rápido','Quick challenge']}
 }

@@ -70,8 +70,8 @@
   .extras .link{font-size:12px}
   .rail{gap:4px}
 }
-.low *{animation:none!important;transition:none!important;backdrop-filter:none!important}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.low *,.low *::before,.low *::after{animation:none!important;transition:none!important;backdrop-filter:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @supports not (aspect-ratio:1){
   nav>*+*,.kicker>*+*,.rank b,.rank span,.row>*+*,.controls>*+*,.segments>*+*,.bank>*+*,.sentence>*+*,.track,.success span{margin-left:7px}
   .launch .duration{margin-left:18px}

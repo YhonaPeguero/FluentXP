@@ -10,7 +10,7 @@ const text = name => read(name).toString('utf8')
 const html = text('FluentXP.html')
 const js = html.match(/<script>([\s\S]*?)<\/script>/)[1]
 const css = html.match(/<style>([\s\S]*?)<\/style>/)[1]
-const modules = ['campaign', 'transfer', 'adaptive', 'storage', 'sound', 'view', 'dashboard', 'play', 'app']
+const modules = ['campaign', 'transfer', 'adaptive', 'storage', 'sound', 'view', 'dashboard', 'story', 'play', 'app']
 const source = modules.map(name => stripTypeScriptTypes(text(name + '.ts'))).join('\n')
 
 test('CSP restrictiva antes de los recursos y hashes del contenido publicado', () => {
@@ -51,7 +51,7 @@ test('Ilustraciones y tipografía idénticas a sus originales, con sus licencias
 
 test('El HTML corresponde a las fuentes y no requiere servicios ni bibliotecas externas', () => {
   assert.ok(js.includes(source) && js.includes(text('matcher.js')), 'Reconstruye el HTML con node build.mjs')
-  const styles = ['style', 'play', 'responsive'].map(n => text(n + '.css')).join('\n')
+  const styles = ['style', 'play', 'responsive', 'story'].map(n => text(n + '.css')).join('\n')
   assert.ok(css === styles.replace('FONT_DATA', read('title.woff').toString('base64')))
   const external = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|getUserMedia|MediaRecorder|eval|import|require)\s*\(|\b(?:indexedDB|sessionStorage|document\.cookie)\b/
   assert.equal(js.match(external)?.[0], undefined)
@@ -96,9 +96,9 @@ function session(raw = null, deny = false) {
   class SpeechSynthesisUtterance {
     constructor(text) { this.text = text }
   }
-  const scope = { document, window, localStorage, SpeechSynthesisUtterance, setTimeout: noop, clearTimeout: noop, cancelAnimationFrame: noop, artFiles: [] }
+  const scope = { navigator:{hardwareConcurrency:4}, document, window, localStorage, SpeechSynthesisUtterance, setTimeout: noop, clearTimeout: noop, cancelAnimationFrame: noop, artFiles: [] }
   const api = runInNewContext(text('matcher.js') + '\n' + source +
-    '\n;({ player, storageKey, localOK, restore, blank, observe, recommend, act, save, begin, jobProbe })', scope)
+    '\n;({ player, storageKey, localOK, restore, blank, observe, recommend, act, save, begin, jobProbe, missions, chunks, chapterIndex, storyText, currentStep:()=>step })', scope)
   return { ...api, get, events, writes, nodes }
 }
 
@@ -164,8 +164,9 @@ test('Una respuesta escrita no pasa a la vista como HTML ni al almacenamiento', 
 test('Activar apoyos desde ajustes marca la escucha en curso como asistida', () => {
   for (const [pref, checked] of [['voice', false], ['phon', true]]) {
     const { act, events, player } = session()
-    act('start')
-    const run = player.runs[0]
+    act('answerCall')
+    act('promise:1')
+    const run = player.storyRuns[0]
     assert.equal(run.heard, true)
     assert.equal(run.assisted, false)
     events.change({ target: { dataset: { pref }, type: 'checkbox', checked } })
@@ -175,19 +176,20 @@ test('Activar apoyos desde ajustes marca la escucha en curso como asistida', () 
 
 test('Cambiar de actividad tras acertar conserva el paso y no duplica XP', () => {
   const a = session()
-  a.act('start')
+  a.act('answerCall')
+  a.act('promise:2')
   a.act('option:1')
   a.act('next')
   a.get('answer').value = 'Could you send me the logs?'
   a.act('send')
   assert.equal(a.player.xp, 20)
-  assert.equal(a.player.runs[0].step, 2)
+  assert.equal(a.player.storyRuns[0].step, 2)
   a.act('lang')
   const b = session(a.writes.at(-1)[1])
   b.act('start')
-  assert.equal(b.player.runs[0].step, 2)
+  assert.equal(b.player.storyRuns[0].step, 2)
   assert.equal(b.player.xp, 20)
-  assert.deepEqual([...b.player.runs[0].done], [])
+  assert.deepEqual([...b.player.storyRuns[0].done], [])
 })
 
 test('Copiar una frase del cuaderno no concede dominio autónomo', () => {
@@ -198,4 +200,71 @@ test('Copiar una frase del cuaderno no concede dominio autónomo', () => {
   assert.equal(a.player.cards.logs.tries,1)
   assert.equal(a.player.cards.logs.free,0)
   assert.equal(a.player.cards.logs.retained,0)
+})
+
+function finishChapter(game, index, decision) {
+  const { act, missions, chunks, get } = game
+  for (const step of missions[index].steps) {
+    if (step.options) act('option:' + (step.kind === 'choice' ? decision : step.correct))
+    else if (step.parts) {
+      if (get('interaction').innerHTML.includes('data-do="blocks"')) act('blocks')
+      step.parts.forEach((_, i) => act('word:' + i))
+      act('check')
+    } else {
+      get('answer').value = step.goals.map(k => chunks[k].say).join(' ')
+      act('send')
+    }
+    act('next')
+  }
+  assert.equal(get('body').dataset.mode, 'win')
+}
+
+test('El prólogo se puede pausar y la promesa cambia la segunda llamada', () => {
+  for (const choice of [1, 2]) {
+    const a = session()
+    assert.match(a.get('main').innerHTML, /Llamada entrante/)
+    a.act('answerCall')
+    a.act('promise:' + choice)
+    a.act('pause')
+    assert.equal(a.get('body').dataset.mode, 'story')
+    const b = session(a.writes.at(-1)[1])
+    b.act('start')
+    finishChapter(b, 0, 2)
+    assert.match(b.currentStep().line, choice === 1 ? /staying/ : /called back/)
+    assert.equal(b.chapterIndex(), 1)
+  }
+})
+
+test('Tres desenlaces, cinco capítulos y reinicio sin perder experiencia', () => {
+  const endings = new Set()
+  for (const ferry of [0, 1, 2]) {
+    const game = session()
+    game.act('answerCall')
+    game.act('promise:1')
+    for (const [index, decision] of [2, 0, 1, ferry, 1].entries()) {
+      if (index) game.act('start')
+      finishChapter(game, index, decision)
+      game.act('story')
+    }
+    assert.equal(game.chapterIndex(), -1)
+    endings.add(game.storyText(5)[0])
+    const xp = game.player.xp
+    game.act('restartStory')
+    assert.equal(game.chapterIndex(), 0)
+    assert.equal(game.player.xp, xp)
+    assert.equal(game.player.promise, 0)
+  }
+  assert.equal(endings.size, 3)
+})
+
+test('Las victorias anteriores y la práctica libre no adelantan ni reescriben la historia', () => {
+  const game = session(JSON.stringify({ wins: [1,1,1,1,1], xp: 200 }))
+  assert.equal(game.chapterIndex(), 0)
+  game.act('home')
+  game.act('select:3')
+  game.act('start')
+  finishChapter(game, 3, 1)
+  assert.equal(game.player.decisions[3], -1)
+  assert.equal(game.player.wins[3], 2)
+  assert.equal(game.player.xp, 260)
 })

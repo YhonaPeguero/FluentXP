@@ -63,13 +63,15 @@ let artIndex=-1,frameID=0
 function effects(){
   cancelAnimationFrame(frameID)
   const c=$('weather') as HTMLCanvasElement,ctx=c.getContext('2d')
-  if(!ctx)return
-  const low=player.quality===1 || (player.quality===0 && (navigator.hardwareConcurrency<=4 || innerWidth<550 || (navigator as any).connection?.saveData))
+  const auto=player.quality===0
+  const low=player.quality===1 || (auto && (navigator.hardwareConcurrency<=4 || !!(navigator as any).connection?.saveData))
   document.body.classList.toggle('low',low)
+  if(!ctx)return
+  const motion=matchMedia('(prefers-reduced-motion: reduce)')
   ctx.clearRect(0,0,c.width,c.height)
-  if(low||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if(low||document.hidden||motion.matches||(auto && innerWidth<550)) return
   c.width=Math.min(1100,innerWidth)
-  c.height=Math.ceil(c.width*innerHeight/innerWidth)
+  c.height=Math.min(1100,Math.ceil(c.width*innerHeight/innerWidth))
   const rain=artIndex===2
   const motes=Array.from({length:rain?68:24},()=>[Math.random(),Math.random(),Math.random()])
   let last=0

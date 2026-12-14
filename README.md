@@ -1,7 +1,7 @@
 <div align="center">
   <img src="favicon.svg" width="64" height="64" alt="">
   <h1>FluentXP</h1>
-  <p><strong>Five calls. Two languages. What would you say?</strong></p>
+  <p><strong>Five chapters. Two languages. What would you say?</strong></p>
   <p>
     <a href="https://fluentxp.vercel.app/"><strong>Play FluentXP ↗</strong></a>
     &nbsp; · &nbsp; <a href="#english">English</a>
@@ -10,17 +10,17 @@
   </p>
 </div>
 
-[![The 4:55 PM Bug — Mara calls five minutes before the end of your shift. Play FluentXP.](docs/screenshots/home.webp)](https://fluentxp.vercel.app/)
+[![The Last Ferry — Alex is calling from the harbor. Play FluentXP.](docs/screenshots/story.webp)](https://fluentxp.vercel.app/)
 
 ## English
 
-It’s 4:55 PM. A production bug just landed, and Mara needs a plan. **What do you tell her first?**
+**The Last Ferry** opens at 4:55 PM. Alex got charged twice for one room. Your team lead calls on the other line. Do you ask Alex to stay on the line or promise to call back?
 
 In FluentXP, you practice workplace English **(A2)** and beginner Dutch **(A1)** through short conversations. Listen to the caller, say your answer out loud, then choose, build or type your reply. The game checks written responses. Your microphone stays off.
 
 <p align="center">
   <img src="docs/screenshots/call.webp" width="76%" alt="The Interview — Noor asks what you do. Type your introduction in English.">
-  <img src="docs/screenshots/mobile.webp" width="20.4%" alt="Before Coffee — the five missions in the mobile grid.">
+  <img src="docs/screenshots/story-mobile.webp" width="21.9%" alt="Alex waits for your first decision on mobile.">
 </p>
 
 ### Season 01
@@ -36,8 +36,8 @@ In FluentXP, you practice workplace English **(A2)** and beginner Dutch **(A1)**
 ### Your first call
 
 1. [Open the game](https://fluentxp.vercel.app/). Use the globe in the header to switch the interface to **EN**.
-2. Pick **The 4:55 PM Bug** and press **Start mission**. Try listening once before turning on **CC**. Use **0.75×** to slow down the voice.
-3. Come back for a **1 min challenge** and try the same skill in a different situation.
+2. Press **Answer call**. Your promise changes what Alex says later. Try listening once before turning on **CC**. Use **0.75×** to slow down the voice.
+3. Follow five chapters to one of three endings. Choose **Free play** for [mission select](docs/screenshots/home.webp) or a one-minute challenge. Practice shares your XP and reviews while keeping story decisions separate.
 
 **Keyboard** · <kbd>1</kbd>–<kbd>3</kbd> choose an answer · <kbd>Enter</kbd> send · <kbd>Shift</kbd> + <kbd>Enter</kbd> new line · <kbd>Esc</kbd> leave the mission.
 
@@ -61,7 +61,7 @@ Open the rebuilt `FluentXP.html` in your browser. The [learning engine notes](MO
 
 ## Español
 
-Son las 4:55 de la tarde. Algo falló en producción y Mara necesita un plan. **¿Qué le dices primero?**
+**El último ferry** empieza a las 4:55 de la tarde. A Alex le cobraron dos veces por una habitación. Tu supervisora llama por la otra línea. ¿Le pides a Alex que espere o prometes devolverle la llamada?
 
 En FluentXP practicas inglés profesional **(A2)** y neerlandés básico **(A1)** en conversaciones cortas. Escucha a quien te llama, di tu respuesta en voz alta y luego elige, arma o escribe la frase. El juego evalúa las respuestas escritas. El micrófono permanece apagado.
 
@@ -78,8 +78,8 @@ En FluentXP practicas inglés profesional **(A2)** y neerlandés básico **(A1)*
 ### Tu primera llamada
 
 1. [Abre el juego](https://fluentxp.vercel.app/). El botón del globo cambia el idioma de la interfaz entre **ES** y **EN**.
-2. Elige **Fallo en producción** y pulsa **Iniciar misión**. Intenta escuchar una vez antes de activar los subtítulos con **CC**. Pulsa **0.75×** para escuchar más despacio.
-3. Vuelve para un **Reto de 1 min** y practica lo aprendido en otra situación.
+2. Pulsa **Contestar**. Tu promesa cambia lo que Alex te dice después. Intenta escuchar una vez antes de activar los subtítulos con **CC**. Pulsa **0.75×** para escuchar más despacio.
+3. Recorre cinco capítulos hasta uno de tres finales. En **Práctica libre** puedes [elegir misiones](docs/screenshots/home.webp) o jugar un reto de un minuto. Compartes XP y repasos sin cambiar tus decisiones de historia.
 
 **Teclado** · <kbd>1</kbd>–<kbd>3</kbd> elegir respuesta · <kbd>Enter</kbd> enviar · <kbd>Mayús</kbd> + <kbd>Enter</kbd> salto de línea · <kbd>Esc</kbd> salir de la misión.
 

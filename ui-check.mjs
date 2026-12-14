@@ -26,6 +26,7 @@ function test(routes,keys,models){
     tap('settings')
     tap('reset')
     tap('erase')
+    tap('home')
     tap('settings')
     const voice=d.querySelector('[data-pref="voice"]')
     if(voice.checked)voice.click()

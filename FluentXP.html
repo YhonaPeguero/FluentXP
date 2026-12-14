@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; font-src data:; object-src 'none'; style-src 'sha256-4mBGSqWwpveZ+CVbuYpvzsGTfp27rQdN1vhhb8gJdwI='; script-src 'sha256-JeYrqtYZZFW6jw0172zII83NSgvLvJbd5ezI9rJrSyA='">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'; img-src data:; font-src data:; object-src 'none'; style-src 'sha256-mbq+pZ0G5tE+vI+Z4+F2dy9TwzufQ4fuH8k9zhTfpeM='; script-src 'sha256-kPTP4HC70sPGBeL+QsLJavqKCrUqT+dE3wCV4pRJXaM='">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta name="theme-color" content="#06111b">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHRpdGxlPkZsdWVudFhQPC90aXRsZT4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic3VuIiB4Mj0iMSIgeTI9IjEiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjZmZjZjdhIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmNzA0NyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICA8L2RlZnM+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwNzE1MjIiLz4KICA8cGF0aCBmaWxsPSJ1cmwoI3N1bikiIGQ9Ik02IDExaDUyTDQ5IDIzSDE1em0xMyAxOGgyNmwtOSAxMmgtOHoiLz4KICA8cGF0aCBmaWxsPSIjN2ZlZmRhIiBkPSJNMzEgNDdoMTRsLTcgMTB6Ii8+Cjwvc3ZnPgo=">
@@ -389,8 +389,8 @@ textarea::placeholder{color:#a9bdca}
   .extras .link{font-size:12px}
   .rail{gap:4px}
 }
-.low *{animation:none!important;transition:none!important;backdrop-filter:none!important}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.low *,.low *::before,.low *::after{animation:none!important;transition:none!important;backdrop-filter:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @supports not (aspect-ratio:1){
   nav>*+*,.kicker>*+*,.rank b,.rank span,.row>*+*,.controls>*+*,.segments>*+*,.bank>*+*,.sentence>*+*,.track,.success span{margin-left:7px}
   .launch .duration{margin-left:18px}
@@ -435,6 +435,92 @@ textarea::placeholder{color:#a9bdca}
     background:linear-gradient(90deg,#05111ff5,#05111fc9 35%,transparent 73%),
       linear-gradient(#03101cb3,transparent 20%,transparent 40%,#06111c 75%)
   }
+}
+
+body[data-mode=story]{--hot:#ff985c;--cool:#84ffea}
+body[data-mode=story] #world:after{
+  background:linear-gradient(90deg,#02101dfc,#041321df 30%,transparent 72%),
+    linear-gradient(#04121e95,transparent 22%,transparent 44%,#031220e8 98%)
+}
+.story{margin:auto 0;width:min(48vw,650px);padding:36px 0}
+.story h1{font-size:clamp(62px,min(8vw,13vh),146px);text-wrap:balance;max-width:11ch}
+.story p{max-width:38ch;line-height:1.52;color:#e7edf2;font-size:clamp(17px,1.4vw,21px);margin:18px 0 26px}
+.dispatch{display:flex;align-items:center;gap:12px;color:var(--cool);font-weight:bold;max-width:40ch}
+.dispatch .icon{width:28px;height:28px}
+.actions{gap:10px}
+.pledge{justify-content:space-between;min-height:54px;border-color:#86fce08c;font-size:16px}
+.pledge .icon{color:var(--cool)}
+.exits{gap:18px;margin:6px 0 20px}
+.filmstrip{display:flex;gap:6px;width:min(100%,320px)}
+.filmstrip b{height:3px;flex:1;background:#ffeedd38}
+.filmstrip .done{background:var(--cool)}
+.filmstrip .now{background:var(--hot);box-shadow:0 0 9px #ff995880}
+.projector{
+  position:absolute;right:10%;bottom:6%;width:14em;height:11em;pointer-events:none;
+  color:var(--cool);perspective:580px;font-size:clamp(12px,1.15vw,22px)
+}
+.orbit,.orbit:after,.orbit:before{
+  position:absolute;border:1px solid currentColor;border-radius:50%;box-shadow:0 0 13px #65ffea72,inset 0 0 22px #49f9ed70
+}
+.orbit{bottom:-4em;width:100%;height:14em;transform:rotateX(76deg)}
+.orbit:after,.orbit:before{content:"";inset:12%;border:3px dashed;animation:spin 26s linear infinite}
+.orbit:before{inset:26%;border:2px solid;animation:none}
+.beam{position:absolute;inset:0 1em 2.6em;background:linear-gradient(transparent,#57f9f536 80%,#99fffaaa);clip-path:polygon(0 0,100% 0,67% 100%,33% 100%)}
+.holo{position:absolute;inset:0 1.6em auto;transform-style:preserve-3d;transform:rotateY(-17deg) rotateX(9deg);animation:floatCard 6s ease-in-out infinite}
+.glass{
+  position:relative;overflow:hidden;padding:.7em 1em;border:1px solid;border-radius:.6em;
+  background:repeating-linear-gradient(#85ffed10 0 1px,transparent 1px 4px),linear-gradient(120deg,#125868f7,#081f32dc);
+  box-shadow:0 0 18px #31eedb60,inset 0 0 18px #72fff866;text-shadow:0 0 6px #4ceddb88
+}
+.glass small{font-size:.65em}
+.glass strong{display:block;font-size:2.3em;line-height:1.14}
+.barcode{height:.65em;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 5px,transparent 5px 8px)}
+.glass:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 48%,#9afff784 50%,transparent 56%);animation:sweep 4s linear infinite}
+@keyframes sweep{from{transform:translateY(-65%)}to{transform:translateY(65%)}}
+@keyframes floatCard{50%{transform:translateY(-.55em) rotateY(18deg) rotateX(-5deg)}}
+@keyframes spin{to{transform:rotate(1turn)}}
+.storyLink{color:var(--cool)}
+body[data-mode=play] .caller{position:relative;overflow:hidden}
+body[data-mode=play] .caller:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent,#77ffee21,transparent);animation:trace 1.5s ease-out both}
+@keyframes trace{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(max-width:720px){
+  body[data-mode=story]{--scene:clamp(290px,50svh,510px)}
+  body[data-mode=story] #world{position:absolute;height:var(--scene)}
+  body[data-mode=story] #world>*,
+  body[data-mode=story] #world:after{position:absolute;height:100%}
+  body[data-mode=story] #art{object-position:84% 28%}
+  body[data-mode=story] #world:after{background:linear-gradient(#02111da6,transparent 30%,#06111c28 51%,#06111c 96%)}
+  .story{margin:0;width:100%;padding:calc(var(--scene) * .8 - 62px) 0 22px}
+  .story h1{font-size:clamp(46px,13vw,72px);margin:12px 0 16px}
+  .story p{font-size:16px;margin:12px 0 18px}
+  .projector{font-size:clamp(8px,2.45vw,13px);top:calc(var(--scene) * .44 - 62px);left:0}
+  .actions>*{width:100%}
+  .filmstrip{width:100%}
+  .extras{gap:4px}
+  .extras .link{font-size:12px;padding-inline:2px}
+}
+@media(max-height:510px) and (min-width:721px){.projector{font-size:10px;bottom:12%}}
+/* La señal aparece sobre el retrato al conectar y durante la voz local. */
+body[data-mode=play] #world:before{
+  content:"";position:absolute;inset:0 0 0 48%;z-index:1;
+  background:repeating-linear-gradient(transparent 0 4px,#8efff719 4px 5px);
+  mask-image:linear-gradient(90deg,transparent,#000 38%);
+  opacity:0;transition:opacity .2s
+}
+body.talk[data-mode=play] #world:before{opacity:1}
+body[data-mode=play] #light:after{
+  content:"";position:absolute;top:0;right:0;width:53%;height:8%;
+  background:linear-gradient(transparent,#8affed24 90%,#b5fff278 98%,transparent);
+  animation:connect 1.65s ease-out both;opacity:0
+}
+@keyframes connect{
+  0%{transform:translateY(0);opacity:0}
+  32%{opacity:1}
+  100%{transform:translateY(860%);opacity:0}
+}
+@media(max-width:720px){
+  body[data-mode=play] #world:before{inset:0 0 68%}
+  body[data-mode=play] #light:after{height:3.5%;width:100%}
 }
 </style></head>
 <body><div id="world" aria-hidden="true"><img id="art" alt=""><div id="light"></div><canvas id="weather"></canvas></div>
@@ -1110,6 +1196,7 @@ function emptyRun(){
   return {step:0,score:0,independent:0,done:[]            ,miss:false,assisted:false,heard:false,attempted:false,decision:-1}
 }
 const blank = () => ({
+  story:true,promise:0,storyRuns:missions.map(()=>emptyRun()),decisions:missions.map(()=>-1),
   ui:0,language:0,focus:0,length:0,quality:0,fx:true,ambient:false,voice:true,phon:false,
   likes:[1,1,0,0], affinity:[0,0,0,0],xp:0,starts:0,visits:0,lastDay:0,
   runs:missions.map(()=>emptyRun()), wins:missions.map(()=>0), best:missions.map(()=>0),
@@ -1123,7 +1210,7 @@ const goalLang = (k       )=> k.endsWith('NL')?'nl':'en'
 const focusMap = [['logs','investigate','update','blocker','plan','past'],['role','question','impact','past'],['booking','apology','receipt','bookNL','nameNL','repeatNL','greetNL']]
 const missionGoals = missions.map(m=>Array.from(new Set(m.steps.flatMap(s=>s.goals||[]))))
                                                                                       
-const jobMission = (m       )         => ({m,k:'',v:-1,id:'m'+m,topic:homeTopics[m],score:0,why:['Historia','Story']})
+const jobMission = (m       )         => ({m,k:'',v:-1,id:'m'+m,topic:homeTopics[m],score:0,why:['Práctica libre','Free play']})
 function jobProbe(k       ,v       )         {
   return {m:missionGoals.findIndex(gs=>gs.includes(k)),k,v,id:k,topic:probes[k][v].topic,score:0,why:['Reto rápido','Quick challenge']}
 }
@@ -1204,6 +1291,8 @@ function restore(raw            ){
       }
     }
     numeric(p,data)
+    p.promise=bounded(data.promise,2)
+    p.decisions=p.decisions.map((_,i)=>bounded(data.decisions?.[i],2,-1))
     p.ui=bounded(data.ui,1)
     p.language=bounded(data.language,2)
     p.length=bounded(data.length,2)
@@ -1211,8 +1300,8 @@ function restore(raw            ){
     p.quality=bounded(data.quality,2)
     p.likes=p.likes.map((v,i)=>bounded(data.likes?.[i],1))
     p.affinity=p.affinity.map((v,i)=>bounded(data.affinity?.[i]??0,4,-4))
-    p.runs.forEach((r,i)=>{
-      const a=data.runs?.[i]
+    const restoreRuns=(runs              ,source    )=>runs.forEach((r,i)=>{
+      const a=source?.[i]
       if(!a || a.step!==bounded(a.step,missions[i].steps.length-1)) return
       numeric(r,a)
       r.decision=bounded(a.decision,2,-1)
@@ -1221,6 +1310,10 @@ function restore(raw            ){
       const goals=missions[i].steps[r.step].goals||[]
       r.done=goals.filter(g=>Array.isArray(a.done)&&a.done.includes(g))
       if(r.done.length===goals.length) r.done=[]
+    })
+    restoreRuns(p.runs,data.runs)
+    restoreRuns(p.storyRuns,data.storyRuns)
+    missions.forEach((_,i)=>{
       p.wins[i]=bounded(data.wins?.[i])
       p.best[i]=bounded(data.best?.[i],6)
     })
@@ -1593,13 +1686,15 @@ let artIndex=-1,frameID=0
 function effects(){
   cancelAnimationFrame(frameID)
   const c=$('weather')                     ,ctx=c.getContext('2d')
-  if(!ctx)return
-  const low=player.quality===1 || (player.quality===0 && (navigator.hardwareConcurrency<=4 || innerWidth<550 || (navigator       ).connection?.saveData))
+  const auto=player.quality===0
+  const low=player.quality===1 || (auto && (navigator.hardwareConcurrency<=4 || !!(navigator       ).connection?.saveData))
   document.body.classList.toggle('low',low)
+  if(!ctx)return
+  const motion=matchMedia('(prefers-reduced-motion: reduce)')
   ctx.clearRect(0,0,c.width,c.height)
-  if(low||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if(low||document.hidden||motion.matches||(auto && innerWidth<550)) return
   c.width=Math.min(1100,innerWidth)
-  c.height=Math.ceil(c.width*innerHeight/innerWidth)
+  c.height=Math.min(1100,Math.ceil(c.width*innerHeight/innerWidth))
   const rain=artIndex===2
   const motes=Array.from({length:rain?68:24},()=>[Math.random(),Math.random(),Math.random()])
   let last=0
@@ -1653,12 +1748,13 @@ const titles       =[
 ]
 function home(item         ){
   screen='home'
+  if(player.story){player.story=false;save()}
   job=item||recommend(player)[0]
   const j=job,i=j.m,q=!!j.k,m=missions[i],a=cast(j),character=missions[a]
   const resume=!q&&(player.runs[i].step||player.runs[i].attempted)
   const heading=q?[tr('Reto','Quick'),tr('rápido','challenge')]:titles[i].map(bi)
   const done=player.wins.filter(Boolean).length
-  const why=bi(j.why)
+
   const cards=missions.map((x,k)=>btn('select:'+k,`
       <img alt="" decoding="async" loading="lazy" src="${artFiles[x.art]}">
       <span class="cardText"><small>${num(k+1)} &nbsp; / &nbsp; ${x.lang.toUpperCase()}</small><strong>${bi(x.title)}</strong></span>
@@ -1669,7 +1765,7 @@ function home(item         ){
     <p class="deck">${q?bi(probes[j.k][j.v].task):bi(m.desc)}</p>
     <div class="row launch">${primary('start',resume?tr('Continuar','Resume'):q?tr('Aceptar reto','Take challenge'):player.wins[i]?tr('Repetir misión','Replay mission'):tr('Iniciar misión','Start mission'))}
       <span class="duration">${icon('clock')}${q?'1 min':'3–5 min'}</span></div>
-    <div class="row extras">${btn('swap',icon('repeat')+tr('Otra sugerencia','Another pick'),'link')}${btn('why',why+'  ⓘ','link muted')}</div>
+    <div class="row extras">${btn('story',tr('Modo historia','Story mode'),'link storyLink')}${btn('swap',icon('repeat')+tr('Otra sugerencia','Another pick'),'link')}${btn('why',tr('¿Por qué?','Why?')+' ⓘ','link muted')}</div>
     </section>
     <aside class="identity"><small><i></i>${bi(character.role)}</small><strong>${character.name}</strong><span>${icon('pin')}${bi(character.location)}</span></aside>
     <section class="chapters"><div class="rail"><span data-short="${done} / 5">${tr('Temporada 01','Season 01')} <b>/</b> ${done} ${tr('de','of')} 5</span>
@@ -1742,6 +1838,98 @@ function openPanel(which       ){
   if(!modal.open) modal.showModal()
 }
 
+// Las repeticiones libres conservan el aprendizaje sin reescribir el relato.
+const chapterIndex = () => player.decisions.findIndex(choice => choice < 0)
+const activeRuns = () => player.story ? player.storyRuns : player.runs
+const openingLine = 'I booked one room. Why did I pay twice?'
+let answering = false
+
+function storyText(index       ){
+  const [release, access, interview, ferry, desk] = player.decisions
+  const scenes      = [
+    ['Son las 4:55. Estás a punto de cerrar la laptop cuando entra una llamada desde el puerto. Alex pide hablar con quien escribió el código.','It’s 4:55. You’re closing your laptop when a call comes in from the harbor. Alex wants to speak to whoever wrote the code.'],
+    [release === 2 ? 'Leo siguió tu plan y detuvo la versión. Al amanecer te manda una captura.' : 'Mara detuvo la versión. Al amanecer Leo te manda una captura.',
+     release === 2 ? 'Leo followed your plan and held the release. At sunrise he sends a screenshot.' : 'Mara held the release. At sunrise Leo sends a screenshot.'],
+    [access === 0 ? 'La prueba lleva tu firma. Noor, directora de una plataforma de hoteles, quiere entrevistarte.' : 'Noor tiene el informe de la prueba del equipo. En la entrevista quiere saber qué hiciste tú.',
+     access === 0 ? 'Your name is on the test. Noor runs a hotel platform and wants to interview you.' : 'Noor has the team’s test report. In the interview she wants to know what you did.'],
+    [interview === 1 ? 'Noor recuerda cómo explicaste el doble cargo. Te pasa una llamada real. Reconoces la voz.' : 'Noor te da otra oportunidad para explicarte sin tecnicismos. Al otro lado de la línea reconoces una voz.',
+     interview === 1 ? 'Noor remembers how you explained the double charge. She puts a real call through. You know that voice.' : 'Noor gives you another chance to use plain language. You recognize the voice on the line.'],
+    [ferry === 0 ? 'Alex llegó al muelle a tiempo. Ahora te toca ser huésped. Finn te recibe en neerlandés.' : ferry === 1 ? 'Alex perdió el último ferry. Al día siguiente vas al hotel para entender la espera. Finn te recibe en neerlandés.' : 'Tras comprobar la identidad de Alex, recepción te invita a vivir la experiencia del huésped. Finn habla neerlandés.',
+     ferry === 0 ? 'Alex reached the pier in time. Now you’re the guest. Finn greets you in Dutch.' : ferry === 1 ? 'Alex missed the last ferry. The next morning you visit the hotel to understand the delay. Finn greets you in Dutch.' : 'After checking Alex’s ID, the front desk invites you to try the guest experience. Finn speaks Dutch.'],
+    [ferry === 0 ? 'Te llega una foto de Alex desde el ferry. «Gracias por encontrar dónde guardar mi bolso». Noor te invita a diseñar la próxima versión con recepción.' : ferry === 1 ? 'A la mañana siguiente Alex vuelve al puerto. Con Noor añades al protocolo una pregunta que ayer faltó. «¿A qué hora sale tu barco?»' : 'Recepción te enseña el registro de la llave bloqueada. Con Noor diseñas una alternativa segura para los huéspedes que llegan con prisa.',
+     ferry === 0 ? 'Alex sends a photo from the ferry. “Thanks for finding a place for my bag.” Noor invites you to design the next release with the front desk.' : ferry === 1 ? 'Alex returns to the pier the next morning. You and Noor add the question you missed yesterday. “When does your ferry leave?”' : 'The desk shows you the blocked key record. You and Noor design a safer option for guests in a hurry.']
+  ]
+  const notes      = [
+    ['Alex Kim · Hotel del puerto','Alex Kim · Harbor Hotel'],
+    ['Un pedido. Dos cargos. ¿Se repetirá con tu arreglo?','One order. Two charges. Will your fix hold?'],
+    ['«Cuéntame cómo ayudaste a Alex».','“Tell me how you helped Alex.”'],
+    ['«Me devolvieron el segundo cargo. Estoy en el hotel. ¿Tienes un minuto?»','“I got my refund. I’m at the hotel. Got a minute?”'],
+    ['Tu habitación aún no está lista. Averigua dónde esperar.','Your room isn’t ready yet. Find out where to wait.'],
+    [desk === 1 ? 'En el reverso del vale de café, Finn escribió «Goed gedaan!» · ¡Bien hecho!' : 'Finn te saluda desde el café. «Tot ziens!» · ¡Hasta pronto!',
+     desk === 1 ? 'On the back of your coffee voucher, Finn wrote “Goed gedaan!” · Well done!' : 'Finn waves from the café. “Tot ziens!” · See you soon!']
+  ]
+  return [bi(scenes[index]), bi(notes[index])]
+}
+
+function projection(index       ){
+  const labels = ['P-482','P-482','19:15','ALEX','NL','05 / 05']
+  const tags = [
+    tr('Pago','Payment'),tr('Prueba','Test'),tr('Entrevista','Interview'),
+    tr('Reserva','Booking'),tr('Recepción','Front desk'),tr('Caso cerrado','Case closed')
+  ]
+  return `<div class="projector" aria-hidden="true">
+    <div class="orbit"></div><div class="beam"></div>
+    <div class="holo"><div class="glass">
+      <small>FXP / ${tags[index]}</small>
+      <strong>${labels[index]}</strong><div class="barcode"></div>
+    </div></div>
+  </div>`
+}
+
+function story(){
+  screen='story'
+  player.story=true
+  save()
+  const current=chapterIndex()
+  const end=current<0
+  const i=end?missions.length:current
+  job=jobMission(end?0:i)
+  const resume=!end && (player.storyRuns[i].attempted || player.storyRuns[i].step>0)
+  const incoming=i===0 && !resume && player.promise===0
+  const [text,note]=storyText(i)
+  const prompt=answering && incoming
+  const title=end?tr('Caso cerrado','Case closed'):incoming?prompt?'Alex Kim':tr('Llamada entrante','Incoming call'):bi(missions[i].title)
+  const copy=prompt?tr('Alex espera. Mara, tu supervisora, entra por la otra línea. ¿Qué le dices a Alex?','Alex is waiting. Mara, your team lead, is on the other line. What do you tell Alex?'):resume?bi(missions[i].desc):i===0 && !incoming?bi(missions[0].desc):text
+  const action=end?primary('home',tr('Práctica libre','Free play')):prompt?
+    ['Stay on the line.','I’ll call you back.'].map((line,k)=>btn('promise:'+(k+1),'<span lang="en">'+line+'</span>'+icon('next'),'soft pledge')).join(''):
+    primary(incoming?'answerCall':'start',incoming?tr('Contestar','Answer call'):resume?tr('Continuar llamada','Resume call'):tr('Iniciar capítulo','Start chapter'))
+  page(`<section class="story enter">
+    <div class="kicker"><i></i>${tr('El último ferry','The last ferry')} <u></u> ${end?tr('Epílogo','Epilogue'):num(i+1)+' / 05'}</div>
+    <h1>${title}</h1>
+    <div class="dispatch">${icon('wave')} ${prompt?'<span lang="en">“'+openingLine+'”</span>':resume?bi(missions[i].location):note}</div>
+    <p>${copy}</p>
+    <div class="row actions">${action}</div>
+    <div class="row exits">${end?btn('restartStory',tr('Volver a jugar la historia','Replay story'),'link'):btn('home',tr('Práctica libre','Free play'),'link')}
+    ${prompt?btn('replayCall',icon('repeat')+tr('Escuchar','Listen'),'link'):''}</div>
+    <div class="filmstrip" aria-hidden="true">${missions.map((m,k)=>'<b class="'+(player.decisions[k]>=0?'done':i===k?'now':'')+'"></b>').join('')}</div>
+    </section>${projection(i)}`,screen,incoming||end?3:i)
+  if(!localOK)toast(tr('Progreso solo en esta sesión','Progress saved for this session only'))
+}
+
+function playOpening(){
+  if(player.voice)audio.speak(openingLine,'en',3,false,state=>{
+    if(state==='unavailable')toast(tr('Sin voz local. Sigue con el texto.','No local voice. Follow the text.'))
+  })
+}
+
+function storyStep(original     ){
+  if(job.k || !player.story || job.m!==0 || original.art!==3 || !player.promise)return original
+  const cue=player.promise===1?
+    dialogue('Thanks for staying with me. What do you need? When will I hear back?', 'Gracias por seguir conmigo. ¿Qué necesitas? ¿Cuándo me avisarás?', 'zanks for STÉI-in uiz mi. uat du yu NÍD? uén uil ai jir BÁK?'):
+    dialogue('You called back! What do you need? When will I hear back?', '¡Me devolviste la llamada! ¿Qué necesitas? ¿Cuándo me avisarás?', 'yu kold BÁK! uat du yu NÍD? uén uil ai jir BÁK?')
+  return {...original,...cue}
+}
+
                                          
 let run         , step     , mission        
 let words         =[], shuffled         =[], advanced=false,guide=false,translated=false,subtitles=false,phonetics=false
@@ -1756,7 +1944,7 @@ const target=(a   )=>a[mission.lang==='en'?0:player.ui]
 function begin(next        ){
   job=next
   mission=missions[job.m]
-  run=job.k?emptyRun():player.runs[job.m]
+  run=job.k?emptyRun():activeRuns()[job.m]
   if(!run.step&&!run.attempted)player.starts++
   beforeXP=player.xp
   beforeRank=mastery().rank
@@ -1770,6 +1958,7 @@ function activate(){
   screen='play'
   pausedVoice=false
   step=job.k?{kind:'reply',goals:[job.k],...probes[job.k][job.v]}:mission.steps[run.step]
+  step=storyStep(step)
   words=[]
   shuffled=(step.parts||[]).map((_,i)=>i)
   for(let i=shuffled.length-1;i>0;i--){
@@ -1838,7 +2027,7 @@ function drawTurn(preserveInput=false){
   const title=step.kind==='listen'?tr('Escucha','Listen'):step.kind==='choice'?tr('Decide','Decide'):step.kind==='order'&&!advanced?tr('Ordena','Build'):tr('Responde','Respond')
   const old=preserveInput?(($('answer')                       )?.value||''):''
   page(`<section class="stage enter">
-    <div class="trackrow">${tool('home','back',tr('Pausar y salir','Pause and exit'))}<div class="track">
+    <div class="trackrow">${tool('pause','back',tr('Pausar y salir','Pause and exit'))}<div class="track">
       <div class="row"><small>${label}</small><small>${num(i+1)} / ${num(count)}</small></div>
       <div class="segments">${Array.from({length:count},(_,n)=>'<b class="'+(n<i?'past':n===i?'present':'')+'"></b>').join('')}</div></div></div>
     <div class="caller"><div><small><i></i> ${bi(role)}</small><strong>${who}</strong></div>
@@ -1971,15 +2160,16 @@ function commitTurn(){
   player.xp+=10
   const again=!job.k && run.step+1<mission.steps.length
   if(again){
-    player.runs[job.m]={...emptyRun(),step:run.step+1,score:run.score,independent:run.independent,decision:run.decision}
+    activeRuns()[job.m]={...emptyRun(),step:run.step+1,score:run.score,independent:run.independent,decision:run.decision}
     save()
     return
   }
   finalScore=run.score
   if(!job.k){
+    if(player.story)player.decisions[job.m]=run.decision
     player.wins[job.m]++
     player.best[job.m]=Math.max(player.best[job.m],finalScore)
-    player.runs[job.m]=emptyRun()
+    activeRuns()[job.m]=emptyRun()
   }
   finishJob(player,job)
   finalAward=badges().filter(b=>!beforeBadges.some(a=>a[0]===b[0]))
@@ -1988,7 +2178,7 @@ function commitTurn(){
 function nextStep(){
   if(!result)return
   if(!job.k && run.step+1<mission.steps.length){
-    run=player.runs[job.m]
+    run=activeRuns()[job.m]
     return activate()
   }
   audio.fx(mastery().rank>beforeRank?'rank':'win')
@@ -2017,12 +2207,14 @@ function victory(){
     <div class="row prizes">${reward}</div>${reminder}
     <div class="row taste"><span>${tr('¿Más de este tema?','More of this topic?')}</span>${btn('rate:1',tr('Sí','Yes'),lastRating===1?'pill active':'pill')}${btn('rate:-1',tr('Menos','Less'),lastRating===-1?'pill active':'pill')}</div>
     ${short?'<p class="note">'+tr('Buen momento para descansar. Tu progreso está guardado.','A good time for a break. Progress saved.')+'</p>':''}
-    <div class="row">${primary('home',tr('Volver al inicio','Back home'))}${btn('stats',tr('Mi progreso','My progress'),'soft')}</div>
+    <div class="row">${job.k?primary('home',tr('Volver al inicio','Back home')):primary('story',!player.story?tr('Modo historia','Story mode'):chapterIndex()<0?tr('Ver desenlace','See ending'):tr('Siguiente capítulo','Next chapter'))}
+      ${job.k?'':btn('home',tr('Práctica libre','Free play'),'link')}${btn('stats',tr('Mi progreso','My progress'),'soft')}</div>
     </section>`,screen,speaker())
 }
 
 function refresh(){
-  if(screen==='home')home(job)
+  if(screen==='story')story()
+  else if(screen==='home')home(job)
   else if(screen==='play'){
     const replay=speech==='loading'||speech==='playing'
     speech='ended'
@@ -2110,14 +2302,38 @@ function act(code       ){
   const n=Number(arg)
   if(['settings','why','stats','book','reset'].includes(action))return openPanel(action)
   if(action==='close')return closePanel()
+  if(action==='restartStory' && screen==='story' && chapterIndex()<0){
+    player.decisions.fill(-1)
+    player.storyRuns=missions.map(()=>emptyRun())
+    player.promise=0
+    answering=false
+    return story()
+  }
+  if(action==='pause')return act(player.story && !job.k?'story':'home')
+  if(action==='story'){
+    answering=false
+    return story()
+  }
+  if(action==='answerCall'){
+    answering=true
+    story()
+    return playOpening()
+  }
+  if(action==='replayCall')return playOpening()
+  if(action==='promise'){
+    player.promise=n
+    answering=false
+    return begin(job)
+  }
   if(action==='erase'){
+    answering=false
     player=blank()
     localOK=true
     visit()
     closePanel()
     audio.set(player.fx,player.ambient)
     effects()
-    return home()
+    return story()
   }
   if(action==='lang'){
     player.ui=1-player.ui
@@ -2147,6 +2363,7 @@ function act(code       ){
     return begin(jobProbe(arg,player.cards[arg].variant===0?1:0))
   }
   if(action==='home'){
+    answering=false
     pausedVoice=false
     return home()
   }
@@ -2198,7 +2415,7 @@ document.addEventListener('change',e=>{
 })
 document.addEventListener('keydown',e=>{
   if(modal.open || e.isComposing || e.altKey || e.ctrlKey || e.metaKey)return
-  if(e.key==='Escape'&&screen!=='home')act('home')
+  if(e.key==='Escape'&&screen!=='home')act(screen==='play'?'pause':'home')
   if(e.target===$('answer') && e.key==='Enter'&&!e.shiftKey){
     e.preventDefault()
     act('send')
@@ -2214,10 +2431,12 @@ modal.addEventListener('click',event=>{
     save()
   }
 },true)
+if(typeof matchMedia==='function')matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',effects)
 document.addEventListener('visibilitychange',effects)
 window.addEventListener('resize',effects)
 visit()
 audio.set(player.fx,player.ambient)
-home()
+if(player.story)story()
+else home()
 
 })()</script></body></html>

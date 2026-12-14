@@ -1,5 +1,6 @@
 function refresh(){
-  if(screen==='home')home(job)
+  if(screen==='story')story()
+  else if(screen==='home')home(job)
   else if(screen==='play'){
     const replay=speech==='loading'||speech==='playing'
     speech='ended'
@@ -87,14 +88,38 @@ function act(code:string){
   const n=Number(arg)
   if(['settings','why','stats','book','reset'].includes(action))return openPanel(action)
   if(action==='close')return closePanel()
+  if(action==='restartStory' && screen==='story' && chapterIndex()<0){
+    player.decisions.fill(-1)
+    player.storyRuns=missions.map(()=>emptyRun())
+    player.promise=0
+    answering=false
+    return story()
+  }
+  if(action==='pause')return act(player.story && !job.k?'story':'home')
+  if(action==='story'){
+    answering=false
+    return story()
+  }
+  if(action==='answerCall'){
+    answering=true
+    story()
+    return playOpening()
+  }
+  if(action==='replayCall')return playOpening()
+  if(action==='promise'){
+    player.promise=n
+    answering=false
+    return begin(job)
+  }
   if(action==='erase'){
+    answering=false
     player=blank()
     localOK=true
     visit()
     closePanel()
     audio.set(player.fx,player.ambient)
     effects()
-    return home()
+    return story()
   }
   if(action==='lang'){
     player.ui=1-player.ui
@@ -124,6 +149,7 @@ function act(code:string){
     return begin(jobProbe(arg,player.cards[arg].variant===0?1:0))
   }
   if(action==='home'){
+    answering=false
     pausedVoice=false
     return home()
   }
@@ -175,7 +201,7 @@ document.addEventListener('change',e=>{
 })
 document.addEventListener('keydown',e=>{
   if(modal.open || e.isComposing || e.altKey || e.ctrlKey || e.metaKey)return
-  if(e.key==='Escape'&&screen!=='home')act('home')
+  if(e.key==='Escape'&&screen!=='home')act(screen==='play'?'pause':'home')
   if(e.target===$('answer') && e.key==='Enter'&&!e.shiftKey){
     e.preventDefault()
     act('send')
@@ -191,8 +217,10 @@ modal.addEventListener('click',event=>{
     save()
   }
 },true)
+if(typeof matchMedia==='function')matchMedia('(prefers-reduced-motion: reduce)').addEventListener?.('change',effects)
 document.addEventListener('visibilitychange',effects)
 window.addEventListener('resize',effects)
 visit()
 audio.set(player.fx,player.ambient)
-home()
+if(player.story)story()
+else home()

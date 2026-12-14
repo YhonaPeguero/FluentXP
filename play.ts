@@ -12,7 +12,7 @@ const target=(a:Bi)=>a[mission.lang==='en'?0:player.ui]
 function begin(next:PickJob){
   job=next
   mission=missions[job.m]
-  run=job.k?emptyRun():player.runs[job.m]
+  run=job.k?emptyRun():activeRuns()[job.m]
   if(!run.step&&!run.attempted)player.starts++
   beforeXP=player.xp
   beforeRank=mastery().rank
@@ -26,6 +26,7 @@ function activate(){
   screen='play'
   pausedVoice=false
   step=job.k?{kind:'reply',goals:[job.k],...probes[job.k][job.v]}:mission.steps[run.step]
+  step=storyStep(step)
   words=[]
   shuffled=(step.parts||[]).map((_,i)=>i)
   for(let i=shuffled.length-1;i>0;i--){
@@ -94,7 +95,7 @@ function drawTurn(preserveInput=false){
   const title=step.kind==='listen'?tr('Escucha','Listen'):step.kind==='choice'?tr('Decide','Decide'):step.kind==='order'&&!advanced?tr('Ordena','Build'):tr('Responde','Respond')
   const old=preserveInput?(($('answer') as HTMLTextAreaElement)?.value||''):''
   page(`<section class="stage enter">
-    <div class="trackrow">${tool('home','back',tr('Pausar y salir','Pause and exit'))}<div class="track">
+    <div class="trackrow">${tool('pause','back',tr('Pausar y salir','Pause and exit'))}<div class="track">
       <div class="row"><small>${label}</small><small>${num(i+1)} / ${num(count)}</small></div>
       <div class="segments">${Array.from({length:count},(_,n)=>'<b class="'+(n<i?'past':n===i?'present':'')+'"></b>').join('')}</div></div></div>
     <div class="caller"><div><small><i></i> ${bi(role)}</small><strong>${who}</strong></div>
@@ -227,15 +228,16 @@ function commitTurn(){
   player.xp+=10
   const again=!job.k && run.step+1<mission.steps.length
   if(again){
-    player.runs[job.m]={...emptyRun(),step:run.step+1,score:run.score,independent:run.independent,decision:run.decision}
+    activeRuns()[job.m]={...emptyRun(),step:run.step+1,score:run.score,independent:run.independent,decision:run.decision}
     save()
     return
   }
   finalScore=run.score
   if(!job.k){
+    if(player.story)player.decisions[job.m]=run.decision
     player.wins[job.m]++
     player.best[job.m]=Math.max(player.best[job.m],finalScore)
-    player.runs[job.m]=emptyRun()
+    activeRuns()[job.m]=emptyRun()
   }
   finishJob(player,job)
   finalAward=badges().filter(b=>!beforeBadges.some(a=>a[0]===b[0]))
@@ -244,7 +246,7 @@ function commitTurn(){
 function nextStep(){
   if(!result)return
   if(!job.k && run.step+1<mission.steps.length){
-    run=player.runs[job.m]
+    run=activeRuns()[job.m]
     return activate()
   }
   audio.fx(mastery().rank>beforeRank?'rank':'win')
@@ -273,6 +275,7 @@ function victory(){
     <div class="row prizes">${reward}</div>${reminder}
     <div class="row taste"><span>${tr('¿Más de este tema?','More of this topic?')}</span>${btn('rate:1',tr('Sí','Yes'),lastRating===1?'pill active':'pill')}${btn('rate:-1',tr('Menos','Less'),lastRating===-1?'pill active':'pill')}</div>
     ${short?'<p class="note">'+tr('Buen momento para descansar. Tu progreso está guardado.','A good time for a break. Progress saved.')+'</p>':''}
-    <div class="row">${primary('home',tr('Volver al inicio','Back home'))}${btn('stats',tr('Mi progreso','My progress'),'soft')}</div>
+    <div class="row">${job.k?primary('home',tr('Volver al inicio','Back home')):primary('story',!player.story?tr('Modo historia','Story mode'):chapterIndex()<0?tr('Ver desenlace','See ending'):tr('Siguiente capítulo','Next chapter'))}
+      ${job.k?'':btn('home',tr('Práctica libre','Free play'),'link')}${btn('stats',tr('Mi progreso','My progress'),'soft')}</div>
     </section>`,screen,speaker())
 }

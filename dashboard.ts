@@ -10,12 +10,13 @@ const titles:Bi[][]=[
 ]
 function home(item?:PickJob){
   screen='home'
+  if(player.story){player.story=false;save()}
   job=item||recommend(player)[0]
   const j=job,i=j.m,q=!!j.k,m=missions[i],a=cast(j),character=missions[a]
   const resume=!q&&(player.runs[i].step||player.runs[i].attempted)
   const heading=q?[tr('Reto','Quick'),tr('rápido','challenge')]:titles[i].map(bi)
   const done=player.wins.filter(Boolean).length
-  const why=bi(j.why)
+
   const cards=missions.map((x,k)=>btn('select:'+k,`
       <img alt="" decoding="async" loading="lazy" src="${artFiles[x.art]}">
       <span class="cardText"><small>${num(k+1)} &nbsp; / &nbsp; ${x.lang.toUpperCase()}</small><strong>${bi(x.title)}</strong></span>
@@ -26,7 +27,7 @@ function home(item?:PickJob){
     <p class="deck">${q?bi(probes[j.k][j.v].task):bi(m.desc)}</p>
     <div class="row launch">${primary('start',resume?tr('Continuar','Resume'):q?tr('Aceptar reto','Take challenge'):player.wins[i]?tr('Repetir misión','Replay mission'):tr('Iniciar misión','Start mission'))}
       <span class="duration">${icon('clock')}${q?'1 min':'3–5 min'}</span></div>
-    <div class="row extras">${btn('swap',icon('repeat')+tr('Otra sugerencia','Another pick'),'link')}${btn('why',why+'  ⓘ','link muted')}</div>
+    <div class="row extras">${btn('story',tr('Modo historia','Story mode'),'link storyLink')}${btn('swap',icon('repeat')+tr('Otra sugerencia','Another pick'),'link')}${btn('why',tr('¿Por qué?','Why?')+' ⓘ','link muted')}</div>
     </section>
     <aside class="identity"><small><i></i>${bi(character.role)}</small><strong>${character.name}</strong><span>${icon('pin')}${bi(character.location)}</span></aside>
     <section class="chapters"><div class="rail"><span data-short="${done} / 5">${tr('Temporada 01','Season 01')} <b>/</b> ${done} ${tr('de','of')} 5</span>

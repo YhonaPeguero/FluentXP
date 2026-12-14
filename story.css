@@ -1,0 +1,85 @@
+body[data-mode=story]{--hot:#ff985c;--cool:#84ffea}
+body[data-mode=story] #world:after{
+  background:linear-gradient(90deg,#02101dfc,#041321df 30%,transparent 72%),
+    linear-gradient(#04121e95,transparent 22%,transparent 44%,#031220e8 98%)
+}
+.story{margin:auto 0;width:min(48vw,650px);padding:36px 0}
+.story h1{font-size:clamp(62px,min(8vw,13vh),146px);text-wrap:balance;max-width:11ch}
+.story p{max-width:38ch;line-height:1.52;color:#e7edf2;font-size:clamp(17px,1.4vw,21px);margin:18px 0 26px}
+.dispatch{display:flex;align-items:center;gap:12px;color:var(--cool);font-weight:bold;max-width:40ch}
+.dispatch .icon{width:28px;height:28px}
+.actions{gap:10px}
+.pledge{justify-content:space-between;min-height:54px;border-color:#86fce08c;font-size:16px}
+.pledge .icon{color:var(--cool)}
+.exits{gap:18px;margin:6px 0 20px}
+.filmstrip{display:flex;gap:6px;width:min(100%,320px)}
+.filmstrip b{height:3px;flex:1;background:#ffeedd38}
+.filmstrip .done{background:var(--cool)}
+.filmstrip .now{background:var(--hot);box-shadow:0 0 9px #ff995880}
+.projector{
+  position:absolute;right:10%;bottom:6%;width:14em;height:11em;pointer-events:none;
+  color:var(--cool);perspective:580px;font-size:clamp(12px,1.15vw,22px)
+}
+.orbit,.orbit:after,.orbit:before{
+  position:absolute;border:1px solid currentColor;border-radius:50%;box-shadow:0 0 13px #65ffea72,inset 0 0 22px #49f9ed70
+}
+.orbit{bottom:-4em;width:100%;height:14em;transform:rotateX(76deg)}
+.orbit:after,.orbit:before{content:"";inset:12%;border:3px dashed;animation:spin 26s linear infinite}
+.orbit:before{inset:26%;border:2px solid;animation:none}
+.beam{position:absolute;inset:0 1em 2.6em;background:linear-gradient(transparent,#57f9f536 80%,#99fffaaa);clip-path:polygon(0 0,100% 0,67% 100%,33% 100%)}
+.holo{position:absolute;inset:0 1.6em auto;transform-style:preserve-3d;transform:rotateY(-17deg) rotateX(9deg);animation:floatCard 6s ease-in-out infinite}
+.glass{
+  position:relative;overflow:hidden;padding:.7em 1em;border:1px solid;border-radius:.6em;
+  background:repeating-linear-gradient(#85ffed10 0 1px,transparent 1px 4px),linear-gradient(120deg,#125868f7,#081f32dc);
+  box-shadow:0 0 18px #31eedb60,inset 0 0 18px #72fff866;text-shadow:0 0 6px #4ceddb88
+}
+.glass small{font-size:.65em}
+.glass strong{display:block;font-size:2.3em;line-height:1.14}
+.barcode{height:.65em;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 4px,currentColor 4px 5px,transparent 5px 8px)}
+.glass:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 48%,#9afff784 50%,transparent 56%);animation:sweep 4s linear infinite}
+@keyframes sweep{from{transform:translateY(-65%)}to{transform:translateY(65%)}}
+@keyframes floatCard{50%{transform:translateY(-.55em) rotateY(18deg) rotateX(-5deg)}}
+@keyframes spin{to{transform:rotate(1turn)}}
+.storyLink{color:var(--cool)}
+body[data-mode=play] .caller{position:relative;overflow:hidden}
+body[data-mode=play] .caller:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent,#77ffee21,transparent);animation:trace 1.5s ease-out both}
+@keyframes trace{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(max-width:720px){
+  body[data-mode=story]{--scene:clamp(290px,50svh,510px)}
+  body[data-mode=story] #world{position:absolute;height:var(--scene)}
+  body[data-mode=story] #world>*,
+  body[data-mode=story] #world:after{position:absolute;height:100%}
+  body[data-mode=story] #art{object-position:84% 28%}
+  body[data-mode=story] #world:after{background:linear-gradient(#02111da6,transparent 30%,#06111c28 51%,#06111c 96%)}
+  .story{margin:0;width:100%;padding:calc(var(--scene) * .8 - 62px) 0 22px}
+  .story h1{font-size:clamp(46px,13vw,72px);margin:12px 0 16px}
+  .story p{font-size:16px;margin:12px 0 18px}
+  .projector{font-size:clamp(8px,2.45vw,13px);top:calc(var(--scene) * .44 - 62px);left:0}
+  .actions>*{width:100%}
+  .filmstrip{width:100%}
+  .extras{gap:4px}
+  .extras .link{font-size:12px;padding-inline:2px}
+}
+@media(max-height:510px) and (min-width:721px){.projector{font-size:10px;bottom:12%}}
+/* La señal aparece sobre el retrato al conectar y durante la voz local. */
+body[data-mode=play] #world:before{
+  content:"";position:absolute;inset:0 0 0 48%;z-index:1;
+  background:repeating-linear-gradient(transparent 0 4px,#8efff719 4px 5px);
+  mask-image:linear-gradient(90deg,transparent,#000 38%);
+  opacity:0;transition:opacity .2s
+}
+body.talk[data-mode=play] #world:before{opacity:1}
+body[data-mode=play] #light:after{
+  content:"";position:absolute;top:0;right:0;width:53%;height:8%;
+  background:linear-gradient(transparent,#8affed24 90%,#b5fff278 98%,transparent);
+  animation:connect 1.65s ease-out both;opacity:0
+}
+@keyframes connect{
+  0%{transform:translateY(0);opacity:0}
+  32%{opacity:1}
+  100%{transform:translateY(860%);opacity:0}
+}
+@media(max-width:720px){
+  body[data-mode=play] #world:before{inset:0 0 68%}
+  body[data-mode=play] #light:after{height:3.5%;width:100%}
+}

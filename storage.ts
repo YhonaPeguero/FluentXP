@@ -14,6 +14,8 @@ function restore(raw:string|null){
       }
     }
     numeric(p,data)
+    p.promise=bounded(data.promise,2)
+    p.decisions=p.decisions.map((_,i)=>bounded(data.decisions?.[i],2,-1))
     p.ui=bounded(data.ui,1)
     p.language=bounded(data.language,2)
     p.length=bounded(data.length,2)
@@ -21,8 +23,8 @@ function restore(raw:string|null){
     p.quality=bounded(data.quality,2)
     p.likes=p.likes.map((v,i)=>bounded(data.likes?.[i],1))
     p.affinity=p.affinity.map((v,i)=>bounded(data.affinity?.[i]??0,4,-4))
-    p.runs.forEach((r,i)=>{
-      const a=data.runs?.[i]
+    const restoreRuns=(runs:typeof p.runs,source:any)=>runs.forEach((r,i)=>{
+      const a=source?.[i]
       if(!a || a.step!==bounded(a.step,missions[i].steps.length-1)) return
       numeric(r,a)
       r.decision=bounded(a.decision,2,-1)
@@ -31,6 +33,10 @@ function restore(raw:string|null){
       const goals=missions[i].steps[r.step].goals||[]
       r.done=goals.filter(g=>Array.isArray(a.done)&&a.done.includes(g))
       if(r.done.length===goals.length) r.done=[]
+    })
+    restoreRuns(p.runs,data.runs)
+    restoreRuns(p.storyRuns,data.storyRuns)
+    missions.forEach((_,i)=>{
       p.wins[i]=bounded(data.wins?.[i])
       p.best[i]=bounded(data.best?.[i],6)
     })
